@@ -309,6 +309,11 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     .bd-petals { display: none; }
 }
 
+@media (max-width: 767px) {
+    /* keep the closed envelope filling the phone screen instead of floating at the top */
+    .bd-env { min-height: calc(100vh - 120px); min-height: calc(100svh - 120px); }
+}
+
 @media (min-width: 768px) {
     .bd-cover, .bd-env { margin: -36px -36px 0; padding: 52px 36px 40px; }
     .bd-names { font-size: 40px; }
