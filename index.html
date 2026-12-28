@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<script>if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('js-anim');}</script>
 <style>
 :root{
   --ds-background-1:#ffffff;
@@ -180,29 +181,19 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
 .bd-count[data-state="waiting"] .bd-count-num { color: var(--ds-ink-3); }
 
 /* ---------- photos ---------- */
+.bd-fig { margin: 0; overflow: hidden; background: var(--bd-paper); }
+.bd-fig img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .bd-hero {
-    aspect-ratio: 16 / 10;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 8px;
-    border: 1px dashed color-mix(in srgb, var(--bd-gold) 55%, transparent);
-    border-radius: 12px;
-    background: var(--bd-paper);
-    color: var(--ds-ink-3);
-    font-size: 12px;
-}
-.bd-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.bd-photo {
     aspect-ratio: 3 / 4;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px dashed color-mix(in srgb, var(--bd-gold) 55%, transparent);
+    margin-bottom: 8px;
+    border: 1px solid color-mix(in srgb, var(--bd-gold) 30%, transparent);
+    border-radius: 12px;
+}
+.bd-photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.bd-photo {
+    aspect-ratio: 1 / 1;
+    border: 1px solid color-mix(in srgb, var(--bd-gold) 30%, transparent);
     border-radius: 10px;
-    background: var(--bd-paper);
-    color: var(--ds-ink-3);
-    font-size: 12px;
 }
 
 /* ---------- letter / message ---------- */
@@ -291,6 +282,33 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
 .bd-seal:focus-visible { outline: 2px solid var(--bd-gold); outline-offset: 4px; }
 .bd-env-hint { margin: 0; font-size: 12px; color: var(--ds-ink-3); letter-spacing: 0.02em; }
 
+/* ---------- motion ---------- */
+.js-anim .bd-reveal { opacity: 0; transform: translateY(16px); }
+.bd-reveal.is-in { opacity: 1; transform: none; transition: opacity 560ms ease-out, transform 560ms cubic-bezier(.22,.61,.36,1); }
+
+.bd-env-inner { transition: opacity 420ms ease, transform 420ms cubic-bezier(.3,.7,.3,1); }
+.bd-seal { transition: transform 260ms ease, opacity 260ms ease, box-shadow 160ms ease; }
+.bd-env.is-open .bd-seal { transform: scale(.82); opacity: 0; }
+.bd-env.is-open .bd-env-inner { opacity: 0; transform: translateY(-8px) scale(.97); }
+
+#page.is-in .bd-cover > * { animation: bd-rise 640ms cubic-bezier(.22,.61,.36,1) both; }
+#page.is-in .bd-cover > *:nth-child(2) { animation-delay: 80ms; }
+#page.is-in .bd-cover > *:nth-child(3) { animation-delay: 150ms; }
+#page.is-in .bd-cover > *:nth-child(4) { animation-delay: 220ms; }
+#page.is-in .bd-cover > *:nth-child(5) { animation-delay: 290ms; }
+#page.is-in .bd-cover > *:nth-child(6) { animation-delay: 350ms; }
+@keyframes bd-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+.bd-petals { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+
+@media (prefers-reduced-motion: reduce) {
+    .js-anim .bd-reveal { opacity: 1; transform: none; }
+    .bd-reveal.is-in { transition: none; }
+    .bd-env-inner, .bd-seal { transition: none; }
+    #page.is-in .bd-cover > * { animation: none; }
+    .bd-petals { display: none; }
+}
+
 @media (min-width: 768px) {
     .bd-cover, .bd-env { margin: -36px -36px 0; padding: 52px 36px 40px; }
     .bd-names { font-size: 40px; }
@@ -345,7 +363,7 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
       </div>
     </section>
 
-    <section class="bd-section">
+    <section class="bd-section bd-reveal">
       <h2 class="bd-h2">فاضل قد إيه</h2>
       <div class="bd-count" id="count" data-state="waiting">
         <div class="bd-count-cell"><span class="bd-count-num" id="cd-d">—</span><span class="bd-count-label">يوم</span></div>
@@ -356,18 +374,22 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
       <p class="bd-note" id="count-note">العداد ده هيشتغل أول ما تبعتلي تاريخ ميلادها.</p>
     </section>
 
-    <section class="bd-section">
+    <section class="bd-section bd-reveal">
       <h2 class="bd-h2">صورنا</h2>
-      <div class="bd-hero"><span>[صورة كبيرة]</span></div>
+      <figure class="bd-fig bd-hero">
+        <img src="hero.webp" alt="منة" width="900" height="1200" fetchpriority="high" decoding="async">
+      </figure>
       <div class="bd-photos">
-        <div class="bd-photo"><span>[صورة ١]</span></div>
-        <div class="bd-photo"><span>[صورة ٢]</span></div>
-        <div class="bd-photo"><span>[صورة ٣]</span></div>
+        <figure class="bd-fig bd-photo">
+          <img src="photo-2.webp" alt="أحمد ومنة" width="760" height="760" loading="lazy" decoding="async">
+        </figure>
+        <figure class="bd-fig bd-photo">
+          <img src="photo-3.webp" alt="أحمد ومنة في فرح" width="760" height="760" loading="lazy" decoding="async">
+        </figure>
       </div>
-      <p class="bd-note">ابعتلي الصور كملفات وأنا أحطها وأظبط القص والترتيب.</p>
     </section>
 
-    <section class="bd-section">
+    <section class="bd-section bd-reveal">
       <div class="bd-orn is-small" aria-hidden="true">
         <svg viewBox="0 0 120 24" width="120" height="24" fill="none" stroke="currentColor" stroke-width="1">
           <path d="M2 12h38M80 12h38"/><path d="M60 3l7 9-7 9-7-9z"/>
@@ -382,7 +404,7 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
       <p class="bd-note">مش هكتب الكلام بدالك. ابعتلي الرسالة وأنا أحطها بالشكل ده.</p>
     </section>
 
-    <footer class="bd-foot">
+    <footer class="bd-foot bd-reveal">
       <div class="bd-orn is-small" aria-hidden="true">
         <svg viewBox="0 0 120 24" width="120" height="24" fill="none" stroke="currentColor" stroke-width="1">
           <path d="M2 12h38M80 12h38"/><path d="M60 3l7 9-7 9-7-9z"/>
@@ -398,10 +420,24 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
   var seal = document.getElementById('seal');
   var env = document.getElementById('env');
   var page = document.getElementById('page');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   seal.addEventListener('click', function () {
-    env.hidden = true;
-    page.hidden = false;
-    window.scrollTo(0, 0);
+    if (reduce) {
+      env.hidden = true;
+      page.hidden = false;
+      page.classList.add('is-in');
+      window.scrollTo(0, 0);
+      return;
+    }
+    env.classList.add('is-open');
+    seal.disabled = true;
+    window.setTimeout(function () {
+      env.hidden = true;
+      page.hidden = false;
+      window.scrollTo(0, 0);
+      window.requestAnimationFrame(function () { page.classList.add('is-in'); });
+      petals();
+    }, 420);
   });
 
   // countdown to the next birthday.
@@ -450,6 +486,78 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
   }
   paint();
   setInterval(paint, 1000);
+
+  // sections ease in as they come into view; without IO or with reduced motion everything stays visible
+  try {
+    if (document.documentElement.classList.contains('js-anim')) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            en.target.classList.add('is-in');
+            io.unobserve(en.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      Array.prototype.forEach.call(document.querySelectorAll('.bd-reveal'), function (el) { io.observe(el); });
+    }
+  } catch (e) {
+    document.documentElement.classList.remove('js-anim');
+  }
+
+  // a few petals for a couple of seconds when the page opens
+  function petals() {
+    if (reduce) return;
+    var c = document.createElement('canvas');
+    c.className = 'bd-petals';
+    c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c);
+    var ctx = c.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = c.clientWidth, H = c.clientHeight;
+    c.width = Math.round(W * dpr);
+    c.height = Math.round(H * dpr);
+    ctx.scale(dpr, dpr);
+    var colors = ['#d8b76a', '#c9a35e', '#e2c78d', '#d3a49b', '#fff9ee'];
+    var parts = [];
+    for (var i = 0; i < 34; i++) {
+      parts.push({
+        x: Math.random() * W,
+        y: -20 - Math.random() * H * 0.55,
+        r: 4 + Math.random() * 5,
+        vy: 46 + Math.random() * 62,
+        vx: -16 + Math.random() * 32,
+        a: Math.random() * Math.PI * 2,
+        va: -0.9 + Math.random() * 1.8,
+        o: 0.5 + Math.random() * 0.45,
+        color: colors[(Math.random() * colors.length) | 0]
+      });
+    }
+    var start = performance.now(), last = start;
+    function frame(now) {
+      var dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        p.y += p.vy * dt;
+        p.x += p.vx * dt;
+        p.a += p.va * dt;
+        if (p.y > H + 24) { p.y = -20; p.x = Math.random() * W; }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.a);
+        ctx.globalAlpha = p.o;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r, p.r * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      if (now - start < 4200) window.requestAnimationFrame(frame);
+      else c.remove();
+    }
+    window.requestAnimationFrame(frame);
+  }
 })();
 </script>
 </body>
