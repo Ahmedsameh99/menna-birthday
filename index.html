@@ -190,6 +190,34 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
 .bd-full { aspect-ratio: 4 / 5; margin-top: 8px; border-radius: 12px; }
 .bd-wide { aspect-ratio: 4 / 3; margin-top: 8px; border-radius: 12px; }
 
+/* ---------- our dates ---------- */
+.bd-dates { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bd-date {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 16px;
+    border: 1px solid color-mix(in srgb, var(--bd-gold) 28%, transparent);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFFCFB 100%);
+}
+.bd-date-when {
+    flex: 0 0 auto;
+    font-family: var(--ds-font-display);
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--bd-gold);
+    white-space: nowrap;
+}
+.bd-date-what {
+    font-size: 14px;
+    line-height: 24px;
+    color: var(--ds-ink);
+    text-align: left;
+}
+
 /* ---------- wishes wall ---------- */
 .bd-sub {
     margin: -8px 0 16px;
@@ -650,6 +678,16 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
         <div class="bd-count-cell"><span class="bd-count-num" id="cd-s">—</span><span class="bd-count-label">ثانية</span></div>
       </div>
       <p class="bd-note" id="count-note">العداد ده هيشتغل أول ما تبعتلي تاريخ ميلادها.</p>
+    </section>
+
+    <section class="bd-section bd-reveal" id="dates">
+      <h2 class="bd-h2">تواريخنا</h2>
+      <ol class="bd-dates">
+        <li class="bd-date"><span class="bd-date-when">سبتمبر 2021</span><span class="bd-date-what">أول مرة اتقابلنا</span></li>
+        <li class="bd-date"><span class="bd-date-when">8 أغسطس 2024</span><span class="bd-date-what">يوم الخطوبة</span></li>
+        <li class="bd-date"><span class="bd-date-when">8 أغسطس 2025</span><span class="bd-date-what">كتب الكتاب</span></li>
+        <li class="bd-date"><span class="bd-date-when">23 أغسطس 2025</span><span class="bd-date-what">يوم الفرح</span></li>
+      </ol>
     </section>
 
     <section class="bd-section bd-reveal">
