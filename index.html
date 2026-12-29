@@ -762,7 +762,8 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
   // countdown to the next birthday.
   // BIRTHDAY stays null until Ahmed sends her birth date; m is 0-based.
   var BIRTHDAY = { m: 0, d: 6 }; // 6 January (year not given, countdown to the next one)
-  var nf = new Intl.NumberFormat('ar-EG');
+  var nf = { format: function (n) { return String(n); } };
+  var pad2 = function (n) { return n < 10 ? '0' + n : '' + n; };
   var cells = {
     d: document.getElementById('cd-d'),
     h: document.getElementById('cd-h'),
@@ -798,9 +799,9 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     var mins = Math.floor((left % 3600000) / 60000);
     var secs = Math.floor((left % 60000) / 1000);
     cells.d.textContent = nf.format(days);
-    cells.h.textContent = nf.format(hours);
-    cells.m.textContent = nf.format(mins);
-    cells.s.textContent = nf.format(secs);
+    cells.h.textContent = pad2(hours);
+    cells.m.textContent = pad2(mins);
+    cells.s.textContent = pad2(secs);
     note.textContent = 'العداد بيعد لوحده، وبيبدأ من أول يوم في عيد ميلادها الجاي.';
   }
   paint();
