@@ -449,15 +449,18 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
 .bd-lock-note { margin: 18px 0 0; font-size: 11px; line-height: 20px; color: var(--ds-ink-3); }
 
 /* ---------- music control + offscreen player ---------- */
-.bd-song-slot { position: relative; display: flex; justify-content: center; margin-top: 18px; }
+.bd-song-slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 18px auto 0; }
 .bd-yt {
-    position: absolute;
-    inset: 0;
-    z-index: 4;
+    position: relative;
+    width: 172px;
+    height: 97px;
     overflow: hidden;
-    border-radius: 999px;
-    opacity: 0.001;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--bd-gold) 45%, transparent);
+    background: #000;
+    box-shadow: 0 4px 14px rgba(94, 27, 43, .16);
 }
+.bd-yt[hidden] { display: none; }
 .bd-yt iframe { width: 100%; height: 100%; border: 0; display: block; }
 .bd-tapplay.is-playing .bd-tap-ic-play { display: none; }
 .bd-tapplay .bd-tap-ic-pause { display: none; }
@@ -644,7 +647,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
           <svg class="bd-tap-ic-pause" width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="1"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="1"/></svg>
           <span id="tap-play-label">شغّل الأغنية</span>
         </button>
-        <div class="bd-yt" id="yt-audio"></div>
+        <div class="bd-yt" id="yt-audio" hidden></div>
       </div>
       <div class="bd-orn is-small" aria-hidden="true">
         <svg viewBox="0 0 120 24" width="120" height="24" fill="none" stroke="currentColor" stroke-width="1">
@@ -729,8 +732,6 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
       </div>
     </section>
 
-    <audio id="bd-audio" src="song.m4a" loop preload="none" playsinline webkit-playsinline></audio>
-
     <button type="button" class="bd-music" id="music" aria-pressed="true" aria-hidden="true" aria-label="وقف الموسيقى">
       <svg class="bd-ic-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="1"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="1"/></svg>
       <svg class="bd-ic-play" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.6l7 4.4-7 4.4z"/></svg>
@@ -747,7 +748,6 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
       <p>نسخة درافت — <bdi>29 ديسمبر 2026</bdi>. مفيش حاجة اتبعتت ولا اتنشرت.</p>
     </footer>
   </div>
-  <div class="bd-yt" aria-hidden="true"><div id="yt-audio"></div></div>
 </div>
 <script>
 (function () {
@@ -756,7 +756,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
   var page = document.getElementById('page');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   seal.addEventListener('click', function () {
-    startAudio();
+    try { startSong(); } catch (e) {}
     if (reduce) {
       env.hidden = true;
       page.hidden = false;
@@ -840,27 +840,11 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     document.documentElement.classList.remove('js-anim');
   }
 
-  // ---- the song: player built inside her tap, then left alone ----
+  // ---- the song: a real player she taps herself, or her own file ----
   var YTID = 'wNut8QshEx0';
   var music = document.getElementById('music');
   var tapPlay = document.getElementById('tap-play');
-  var playing = false, player = null, apiLoading = false, apiWaiters = [], fallbackTimer = 0;
-
-  function loadApi(cb) {
-    if (window.YT && window.YT.Player) { cb(); return; }
-    apiWaiters.push(cb);
-    if (apiLoading) return;
-    apiLoading = true;
-    var sc = document.createElement('script');
-    sc.src = 'https://www.youtube.com/iframe_api';
-    sc.async = true;
-    document.head.appendChild(sc);
-  }
-  window.onYouTubeIframeAPIReady = function () {
-    var q = apiWaiters;
-    apiWaiters = [];
-    for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) {} }
-  };
+  var playing = false, ytFrame = null;
 
   function showMusic(on) {
     if (!music) return;
@@ -878,99 +862,65 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     showMusic(true);
     paintMusic();
     if (tapPlay) {
-      tapPlay.hidden = false;
       tapPlay.classList.add('is-playing');
       var lbl = document.getElementById('tap-play-label');
       if (lbl) lbl.textContent = 'وقف الأغنية';
     }
   }
-
-  var bdAudio = document.getElementById('bd-audio');
-  var usingLocal = false;
-  if (bdAudio) {
-    bdAudio.addEventListener('error', function () { bdAudio.dataset.failed = '1'; });
-    bdAudio.addEventListener('ended', function () { playing = false; paintMusic(); });
-  }
-  function audioReady() {
-    return bdAudio && !bdAudio.dataset.failed && (bdAudio.getAttribute('src') || '').length > 0;
-  }
-  function armFallback() {
-    window.clearTimeout(fallbackTimer);
-    fallbackTimer = window.setTimeout(function () {
-      if (!playing && tapPlay) tapPlay.hidden = false;
-    }, 3000);
-  }
-  // the song: a plain local file started inside the tap, so iOS allows it
-  function startAudio() {
-    armFallback();
-    if (audioReady()) {
-      try {
-        var pr = bdAudio.play();
-        if (pr && pr.then) {
-          pr.then(function () { usingLocal = true; markPlaying(); })
-            .catch(function () { beginPlayback(); });
-          return;
-        }
-        usingLocal = true;
-        markPlaying();
-        return;
-      } catch (e) {}
-    }
-    beginPlayback();
-  }
-
   function unmarkPlaying() {
-    if (!tapPlay) return;
-    tapPlay.classList.remove('is-playing');
-    var lbl = document.getElementById('tap-play-label');
-    if (lbl) lbl.textContent = 'شغّل الأغنية';
+    playing = false;
+    paintMusic();
+    if (tapPlay) {
+      tapPlay.classList.remove('is-playing');
+      var lbl = document.getElementById('tap-play-label');
+      if (lbl) lbl.textContent = 'شغّل الأغنية';
+    }
   }
 
-  function beginPlayback() {
-    loadApi(function () {
-      try {
-        if (player && player.playVideo) { player.playVideo(); return; }
-        var box = document.getElementById('yt-audio');
-        if (!box) return;
-        box.innerHTML = '<div id="yt-host"></div>';
-        player = new window.YT.Player('yt-host', {
-          videoId: YTID,
-          playerVars: {
-            autoplay: 1, controls: 0, disablekb: 1, playsinline: 1,
-            rel: 0, modestbranding: 1, loop: 1, playlist: YTID,
-            origin: location.origin
-          },
-          events: {
-            onReady: function (e) {
-              try { e.target.playVideo(); } catch (err) {}
-              var f = document.querySelector('.bd-yt iframe');
-              if (f) f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
-            },
-            onStateChange: function (e) {
-              if (e.data === 1) markPlaying();
-              else if (e.data === 2 || e.data === 0) { playing = false; paintMusic(); unmarkPlaying(); }
-            },
-            onError: function () { playing = false; showMusic(false); }
-          }
-        });
-        window.__bdPlayer = player;
-      } catch (err) {}
+  // the YouTube route: a real, visible iframe she taps directly
+  function mountYoutube() {
+    var box = document.getElementById('yt-audio');
+    if (!box || ytFrame) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube.com/embed/' + YTID +
+      '?autoplay=0&controls=1&playsinline=1&loop=1&playlist=' + YTID +
+      '&rel=0&modestbranding=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+    f.setAttribute('allowfullscreen', '');
+    f.setAttribute('title', 'أغنية عيد الميلاد');
+    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    f.addEventListener('load', function () {
+      try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'bd' }), '*'); } catch (e) {}
     });
-    window.clearTimeout(fallbackTimer);
-    fallbackTimer = window.setTimeout(function () {
-      if (!playing && tapPlay) tapPlay.hidden = false;
-    }, 3000);
+    box.appendChild(f);
+    box.hidden = false;
+    ytFrame = f;
+    if (tapPlay) tapPlay.hidden = true;
+  }
+
+  window.addEventListener('message', function (e) {
+    if (!/^https:\/\/(www\.)?youtube(-nocookie)?\.com$/.test(e.origin || '')) return;
+    var d = e.data;
+    try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
+    if (!d || d.event !== 'onStateChange') return;
+    if (d.info === 1) markPlaying();
+    else if (d.info === 2 || d.info === 0) unmarkPlaying();
+  });
+
+  function startSong() { mountYoutube(); }
+
+  function ytCommand(cmd) {
+    try {
+      if (!ytFrame) return;
+      ytFrame.contentWindow.postMessage(JSON.stringify({ event: cmd, id: 'bd' }), '*');
+    } catch (e) {}
   }
 
   if (tapPlay) {
     tapPlay.addEventListener('click', function () {
       try {
-        if (playing) {
-          if (usingLocal && bdAudio) { bdAudio.pause(); playing = false; paintMusic(); unmarkPlaying(); }
-          else { try { player.pauseVideo(); } catch (e) {} }
-          return;
-        }
-        startAudio();
+        if (playing) ytCommand('pauseVideo');
+        else { startSong(); window.setTimeout(function () { ytCommand('playVideo'); }, 900); }
       } catch (err) {}
     });
   }
@@ -978,23 +928,11 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
   if (music) {
     music.addEventListener('click', function () {
       try {
-        if (usingLocal && bdAudio) {
-          if (playing) { bdAudio.pause(); playing = false; paintMusic(); }
-          else {
-            var pr2 = bdAudio.play();
-            if (pr2 && pr2.then) pr2.then(function () { playing = true; paintMusic(); }).catch(function () {});
-            else { playing = true; paintMusic(); }
-          }
-          return;
-        }
-        if (playing) player.pauseVideo();
-        else if (player && player.playVideo) player.playVideo();
-        else startAudio();
+        if (!ytFrame) { mountYoutube(); window.setTimeout(function () { ytCommand('playVideo'); }, 900); return; }
+        ytCommand(playing ? 'pauseVideo' : 'playVideo');
       } catch (err) {}
     });
   }
-
-  loadApi(function () {});
 
   // ---- the wishes wall: short portrait clips, one at a time ----
   var WISHES = [
@@ -1014,7 +952,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     if (w.img) w.img.hidden = false;
     if (w.play) w.play.hidden = false;
     if (w.el) w.el.hidden = true;
-    if (wishResume) { wishResume = false; try { if (usingLocal) bdAudio.play(); else player.playVideo(); } catch (e) {} }
+    if (wishResume) { wishResume = false; ytCommand('playVideo'); }
   }
 
   function wishCard(w) {
@@ -1070,7 +1008,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
         frame.appendChild(el);
       }
       wishOpen = { el: el, card: card, img: img, play: play };
-      if (playing) { wishResume = true; try { if (usingLocal) bdAudio.pause(); else player.pauseVideo(); } catch (e) {} }
+      if (playing) { wishResume = true; ytCommand('pauseVideo'); }
       card.classList.add('is-playing');
       card.setAttribute('aria-pressed', 'true');
       if (img) img.hidden = true;
