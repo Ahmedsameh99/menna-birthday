@@ -882,6 +882,8 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     var box = document.getElementById('yt-audio');
     if (!box || ytFrame) return;
     var f = document.createElement('iframe');
+    f.id = 'bd-yt-frame';
+    f.name = 'bd-yt-frame';
     f.src = 'https://www.youtube.com/embed/' + YTID +
       '?autoplay=0&controls=1&playsinline=1&loop=1&playlist=' + YTID +
       '&rel=0&modestbranding=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
@@ -890,7 +892,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     f.setAttribute('title', 'أغنية عيد الميلاد');
     f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     f.addEventListener('load', function () {
-      try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'bd' }), '*'); } catch (e) {}
+      try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'bd-yt-frame' }), '*'); } catch (e) {}
     });
     box.appendChild(f);
     box.hidden = false;
@@ -912,7 +914,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
   function ytCommand(cmd) {
     try {
       if (!ytFrame) return;
-      ytFrame.contentWindow.postMessage(JSON.stringify({ event: cmd, id: 'bd' }), '*');
+      ytFrame.contentWindow.postMessage(JSON.stringify({ event: cmd, id: 'bd-yt-frame' }), '*');
     } catch (e) {}
   }
 
