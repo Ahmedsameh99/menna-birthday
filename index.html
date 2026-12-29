@@ -10,9 +10,6 @@
 <title>عيد ميلاد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://www.youtube.com">
-<link rel="preconnect" href="https://i.ytimg.com">
-<link rel="dns-prefetch" href="https://www.youtube.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <script>if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('js-anim');}</script>
 <style>
@@ -450,18 +447,6 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
 
 /* ---------- music control + offscreen player ---------- */
 .bd-song-slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 18px auto 0; }
-.bd-yt {
-    position: relative;
-    width: 172px;
-    height: 97px;
-    overflow: hidden;
-    border-radius: 12px;
-    border: 1px solid color-mix(in srgb, var(--bd-gold) 45%, transparent);
-    background: #000;
-    box-shadow: 0 4px 14px rgba(94, 27, 43, .16);
-}
-.bd-yt[hidden] { display: none; }
-.bd-yt iframe { width: 100%; height: 100%; border: 0; display: block; }
 .bd-tapplay.is-playing .bd-tap-ic-play { display: none; }
 .bd-tapplay .bd-tap-ic-pause { display: none; }
 .bd-tapplay.is-playing .bd-tap-ic-pause { display: block; }
@@ -647,7 +632,6 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
           <svg class="bd-tap-ic-pause" width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="1"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="1"/></svg>
           <span id="tap-play-label">شغّل الأغنية</span>
         </button>
-        <div class="bd-yt" id="yt-audio" hidden></div>
       </div>
       <div class="bd-orn is-small" aria-hidden="true">
         <svg viewBox="0 0 120 24" width="120" height="24" fill="none" stroke="currentColor" stroke-width="1">
@@ -732,6 +716,8 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
       </div>
     </section>
 
+    <audio id="bd-song" src="song.mp3" preload="auto" loop playsinline webkit-playsinline></audio>
+
     <button type="button" class="bd-music" id="music" aria-pressed="true" aria-hidden="true" aria-label="وقف الموسيقى">
       <svg class="bd-ic-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="1"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="1"/></svg>
       <svg class="bd-ic-play" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.6l7 4.4-7 4.4z"/></svg>
@@ -756,7 +742,8 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
   var page = document.getElementById('page');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   seal.addEventListener('click', function () {
-    try { startSong(); } catch (e) {}
+    playSong();                                   // synchronous, inside the gesture
+    try { window.localStorage.setItem('bd-opened', '1'); } catch (e) {}
     if (reduce) {
       env.hidden = true;
       page.hidden = false;
@@ -840,11 +827,11 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     document.documentElement.classList.remove('js-anim');
   }
 
-  // ---- the song: a real player she taps herself, or her own file ----
-  var YTID = 'wNut8QshEx0';
+  // ---- the song: his own file, started inside the envelope tap ----
+  var songEl = document.getElementById('bd-song');
   var music = document.getElementById('music');
   var tapPlay = document.getElementById('tap-play');
-  var playing = false, ytFrame = null;
+  var playing = false;
 
   function showMusic(on) {
     if (!music) return;
@@ -857,94 +844,49 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     music.setAttribute('aria-pressed', playing ? 'true' : 'false');
     music.setAttribute('aria-label', playing ? 'وقف الموسيقى' : 'شغّل الموسيقى');
   }
-  function markPlaying() {
-    playing = true;
+  function setPlaying(on) {
+    playing = !!on;
     showMusic(true);
     paintMusic();
     if (tapPlay) {
-      tapPlay.classList.add('is-playing');
+      tapPlay.classList.toggle('is-playing', playing);
       var lbl = document.getElementById('tap-play-label');
-      if (lbl) lbl.textContent = 'وقف الأغنية';
-    }
-  }
-  function unmarkPlaying() {
-    playing = false;
-    paintMusic();
-    if (tapPlay) {
-      tapPlay.classList.remove('is-playing');
-      var lbl = document.getElementById('tap-play-label');
-      if (lbl) lbl.textContent = 'شغّل الأغنية';
+      if (lbl) lbl.textContent = playing ? 'وقف الأغنية' : 'شغّل الأغنية';
     }
   }
 
-  // the YouTube route: a real, visible iframe she taps directly
-  // mounted inside the envelope tap, so the frame is born with her gesture and
-  // is allowed to start on its own; the load handler repeats the command as a retry
-  function mountYoutube(autoplay) {
-    var box = document.getElementById('yt-audio');
-    if (!box || ytFrame) return;
-    var f = document.createElement('iframe');
-    f.id = 'bd-yt-frame';
-    f.name = 'bd-yt-frame';
-    f.src = 'https://www.youtube.com/embed/' + YTID +
-      '?autoplay=' + (autoplay ? '1' : '0') + '&controls=1&playsinline=1&loop=1&playlist=' + YTID +
-      '&rel=0&modestbranding=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
-    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
-    f.setAttribute('allowfullscreen', '');
-    f.setAttribute('title', 'أغنية عيد الميلاد');
-    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    f.addEventListener('load', function () {
-      try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'bd-yt-frame' }), '*'); } catch (e) {}
-      if (autoplay) {
-        try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [], id: 'bd-yt-frame' }), '*'); } catch (e) {}
-      }
-    });
-    box.appendChild(f);
-    box.hidden = false;
-    ytFrame = f;
-    if (tapPlay) tapPlay.hidden = true;
-  }
-
-  window.addEventListener('message', function (e) {
-    if (!/^https:\/\/(www\.)?youtube(-nocookie)?\.com$/.test(e.origin || '')) return;
-    var d = e.data;
-    try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
-    if (!d) return;
-    if (d.event === 'onStateChange') {
-      if (d.info === 1) markPlaying();
-      else if (d.info === 2 || d.info === 0) unmarkPlaying();
-    } else if (d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number') {
-      if (d.info.playerState === 1) markPlaying();
-      else if (d.info.playerState === 2 || d.info.playerState === 0) unmarkPlaying();
-    }
-  });
-
-  function startSong() { mountYoutube(true); ytCommand('playVideo'); }
-
-  function ytCommand(cmd) {
+  // the one and only start: called straight inside the tap, nothing awaited
+  function playSong() {
     try {
-      if (!ytFrame) return;
-      ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: cmd, args: [], id: 'bd-yt-frame' }), '*');
+      var pr = songEl.play();
+      if (pr && pr.catch) pr.catch(function () {});
     } catch (e) {}
   }
 
+  if (songEl) {
+    songEl.addEventListener('play', function () { setPlaying(true); });
+    songEl.addEventListener('playing', function () { setPlaying(true); });
+    songEl.addEventListener('pause', function () { setPlaying(false); });
+    songEl.addEventListener('ended', function () { setPlaying(false); });
+  }
   if (tapPlay) {
     tapPlay.addEventListener('click', function () {
-      try {
-        if (playing) ytCommand('pauseVideo');
-        else { startSong(); }
-      } catch (err) {}
+      if (playing) songEl.pause();
+      else playSong();
+    });
+  }
+  if (music) {
+    music.addEventListener('click', function () {
+      if (playing) songEl.pause();
+      else playSong();
     });
   }
 
-  if (music) {
-    music.addEventListener('click', function () {
-      try {
-        if (!ytFrame) { mountYoutube(true); ytCommand('playVideo'); return; }
-        ytCommand(playing ? 'pauseVideo' : 'playVideo');
-      } catch (err) {}
-    });
-  }
+  // desktop and Android can start with no interaction; a refusal is swallowed.
+  // If he already opened the envelope in this browser, stay quiet on the way back in.
+  try {
+    if (!window.localStorage.getItem('bd-opened')) playSong();
+  } catch (e) {}
 
   // ---- the wishes wall: short portrait clips, one at a time ----
   var WISHES = [
@@ -964,7 +906,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     if (w.img) w.img.hidden = false;
     if (w.play) w.play.hidden = false;
     if (w.el) w.el.hidden = true;
-    if (wishResume) { wishResume = false; ytCommand('playVideo'); }
+    if (wishResume) { wishResume = false; playSong(); }
   }
 
   function wishCard(w) {
@@ -1020,7 +962,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
         frame.appendChild(el);
       }
       wishOpen = { el: el, card: card, img: img, play: play };
-      if (playing) { wishResume = true; ytCommand('pauseVideo'); }
+      if (playing) { wishResume = true; try { songEl.pause(); } catch (e) {} }
       card.classList.add('is-playing');
       card.setAttribute('aria-pressed', 'true');
       if (img) img.hidden = true;
