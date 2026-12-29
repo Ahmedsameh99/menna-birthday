@@ -193,6 +193,97 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
 .bd-full { aspect-ratio: 4 / 5; margin-top: 8px; border-radius: 12px; }
 .bd-wide { aspect-ratio: 4 / 3; margin-top: 8px; border-radius: 12px; }
 
+/* ---------- wishes wall ---------- */
+.bd-sub {
+    margin: -8px 0 16px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 22px;
+    color: var(--ds-ink-3);
+}
+.bd-wishes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.bd-wish {
+    display: block;
+    width: 100%;
+    padding: 0;
+    text-align: right;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: 0;
+    background: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.bd-wish-frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--bd-gold) 30%, transparent);
+    background: linear-gradient(160deg, #F7E4E1 0%, #F3DCDA 100%);
+}
+.bd-wish-frame img,
+.bd-wish-frame video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+}
+.bd-wish-frame video { position: absolute; inset: 0; }
+.bd-wish-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+.bd-wish-play span {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bd-gold) 88%, transparent);
+    color: #FFF8F6;
+    box-shadow: 0 2px 10px rgba(94, 27, 43, .28);
+}
+.bd-wish.is-playing .bd-wish-play { display: none; }
+.bd-wish.is-playing .bd-wish-frame { border-color: var(--bd-gold); }
+.bd-wish-name {
+    display: block;
+    margin-top: 7px;
+    padding-inline: 2px;
+    font-family: var(--ds-font-display);
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--ds-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.bd-wish-empty {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 28px 18px 26px;
+    text-align: center;
+    border: 1px dashed color-mix(in srgb, var(--bd-gold) 40%, transparent);
+    border-radius: 14px;
+    background: radial-gradient(120% 100% at 50% 0%, #FFFFFF 0%, #FBF3EF 100%);
+}
+.bd-wish-empty svg { color: var(--bd-gold); opacity: .85; }
+.bd-wish-empty-t {
+    margin: 4px 0 0;
+    font-family: var(--ds-font-display);
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--bd-gold);
+}
+.bd-wish-empty-s { margin: 0; font-size: 12px; line-height: 21px; color: var(--ds-ink-3); }
+
 /* ---------- letter / message ---------- */
 .bd-letter {
     margin: 0;
@@ -311,6 +402,49 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     .bd-env { min-height: calc(100vh - 120px); min-height: calc(100svh - 120px); }
 }
 
+/* ---------- locked cover ---------- */
+.bd-lock {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
+    text-align: center;
+    background: radial-gradient(120% 80% at 50% 0%, #FFFDFC 0%, #FBF3EF 55%, #F7E4E1 100%);
+}
+html.bd-locked .bd-lock { display: flex; }
+html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
+.bd-lock .bd-orn { margin: 0 auto 16px; }
+.bd-lock-name {
+    margin: 8px 0 0;
+    font-family: var(--ds-font-display);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 40px;
+    letter-spacing: 0;
+    color: var(--ds-ink-3);
+}
+.bd-lock-seal {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    margin: 16px auto 0;
+    border-radius: 999px;
+    background: var(--bd-gold);
+    color: #FFF8F6;
+    font-family: var(--ds-font-display);
+    font-weight: 700;
+    font-size: 24px;
+    box-shadow: 0 6px 18px rgba(94, 27, 43, .22);
+}
+.bd-lock-line { margin: 20px 0 16px; font-size: 14px; line-height: 24px; color: var(--ds-ink-2); }
+.bd-lock-count { width: 100%; max-width: 320px; }
+.bd-lock-note { margin: 18px 0 0; font-size: 11px; line-height: 20px; color: var(--ds-ink-3); }
+
 /* ---------- music control + offscreen player ---------- */
 .bd-yt { position: fixed; left: -10000px; top: 0; width: 320px; height: 180px; opacity: 0; pointer-events: none; }
 .bd-music {
@@ -369,8 +503,88 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     .bd-env { min-height: 620px; }
 }
 </style>
+<script>
+(function () {
+  try {
+    var UNLOCK = 0;
+    try {
+      var fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      function offset(ms) {
+        var p = {}, parts = fmt.formatToParts(new Date(ms));
+        for (var i = 0; i < parts.length; i++) { p[parts[i].type] = parts[i].value; }
+        var asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second);
+        return asUTC - Math.floor(ms / 1000) * 1000;
+      }
+      var target = Date.UTC(2027, 0, 6, 0, 0, 0), guess = target;
+      for (var j = 0; j < 3; j++) {
+        var off = offset(guess), next = target - off;
+        if (Math.abs(next - guess) < 1000) { guess = next; break; }
+        guess = next;
+      }
+      UNLOCK = guess;
+    } catch (e) { UNLOCK = Date.UTC(2027, 0, 5, 22, 0, 0); }
+    if (!UNLOCK || !isFinite(UNLOCK)) { UNLOCK = Date.UTC(2027, 0, 5, 22, 0, 0); }
+    window.__bdUnlock = UNLOCK;
+    if (/(?:^|[?&])preview=1(?:&|$)/.test(location.search || '')) { return; }
+    var now = Date.now();
+    if (!isFinite(now) || now < Date.UTC(2020, 0, 1) || now > Date.UTC(2100, 0, 1)) { return; }
+    if (now >= UNLOCK) { return; }
+    document.documentElement.classList.add('bd-locked');
+  } catch (e) {
+    document.documentElement.classList.remove('bd-locked');
+  }
+})();
+</script>
 </head>
 <body>
+<div class="bd-lock" id="lock">
+  <div class="bd-orn" aria-hidden="true">
+    <svg viewBox="0 0 120 24" width="120" height="24" fill="none" stroke="currentColor" stroke-width="1">
+      <path d="M2 12h38M80 12h38"/><path d="M60 3l7 9-7 9-7-9z"/>
+      <circle cx="46" cy="12" r="2"/><circle cx="74" cy="12" r="2"/>
+    </svg>
+  </div>
+  <p class="bd-kicker">عيد ميلاد</p>
+  <p class="bd-lock-name" dir="ltr">Menna Abo Warda</p>
+  <div class="bd-lock-seal" aria-hidden="true"><span>M</span></div>
+  <p class="bd-lock-line">الصفحة دي بتفتح يوم ٦ يناير</p>
+  <div class="bd-count bd-lock-count">
+    <div class="bd-count-cell"><span class="bd-count-num" id="lc-d">—</span><span class="bd-count-label">يوم</span></div>
+    <div class="bd-count-cell"><span class="bd-count-num" id="lc-h">—</span><span class="bd-count-label">ساعة</span></div>
+    <div class="bd-count-cell"><span class="bd-count-num" id="lc-m">—</span><span class="bd-count-label">دقيقة</span></div>
+    <div class="bd-count-cell"><span class="bd-count-num" id="lc-s">—</span><span class="bd-count-label">ثانية</span></div>
+  </div>
+  <p class="bd-lock-note">بتفتح لوحدها الساعة ١٢ بالليل بتوقيت القاهرة.</p>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('lock');
+  var root = document.documentElement;
+  if (!el) { root.classList.remove('bd-locked'); return; }
+  var UNLOCK = window.__bdUnlock || Date.UTC(2027, 0, 5, 22, 0, 0);
+  var dEl = document.getElementById('lc-d'), hEl = document.getElementById('lc-h'),
+      mEl = document.getElementById('lc-m'), sEl = document.getElementById('lc-s');
+  function ar(n) { return String(n).replace(/[0-9]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[+x]; }); }
+  function two(n) { return n < 10 ? '0' + n : '' + n; }
+  function openIt() {
+    try { root.classList.remove('bd-locked'); el.setAttribute('aria-hidden', 'true'); } catch (e) {}
+  }
+  function tick() {
+    try {
+      var left = UNLOCK - Date.now();
+      if (!isFinite(left) || left <= 0) { openIt(); return; }
+      var t = Math.floor(left / 1000);
+      dEl.textContent = ar(Math.floor(t / 86400));
+      hEl.textContent = ar(two(Math.floor(t % 86400 / 3600)));
+      mEl.textContent = ar(two(Math.floor(t % 3600 / 60)));
+      sEl.textContent = ar(two(t % 60));
+      window.setTimeout(tick, 1000);
+    } catch (e) { openIt(); }
+  }
+  if (!root.classList.contains('bd-locked')) return;
+  tick();
+})();
+</script>
 <div class="bd-shell">
   <div class="bd-draft-strip">
     <span class="bd-badge">نسخة درافت</span>
@@ -463,6 +677,19 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
       <figure class="bd-fig bd-wide">
         <img src="photo-2.webp" alt="أحمد ومنة في البيت" width="900" height="675" loading="lazy" decoding="async">
       </figure>
+    </section>
+
+    <section class="bd-section bd-reveal" id="wishes">
+      <h2 class="bd-h2">حيطة الأمنيات</h2>
+      <p class="bd-sub">ناس بتحبك سايبين لك فيديو قصير.</p>
+      <div class="bd-wishes" id="wishes-list" hidden></div>
+      <div class="bd-wish-empty" id="wishes-empty">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/>
+        </svg>
+        <p class="bd-wish-empty-t">أول أمنية لسه في السكة</p>
+        <p class="bd-wish-empty-s">هتلاقي هنا كارت لكل واحد، دوس عليه تشوفه بيقولك كل سنة وانتي طيبة.</p>
+      </div>
     </section>
 
     <section class="bd-section bd-reveal">
@@ -684,6 +911,103 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
   }
 
   loadApi(function () {});
+
+  // ---- the wishes wall: short portrait clips, one at a time ----
+  var WISHES = [
+    // { name: 'الاسم', src: 'wishes/name.mp4', poster: 'wishes/name.jpg' }
+  ];
+  var wishList = document.getElementById('wishes-list');
+  var wishEmpty = document.getElementById('wishes-empty');
+  var wishOpen = null, wishResume = false;
+
+  function wishStop() {
+    if (!wishOpen) return;
+    var w = wishOpen;
+    wishOpen = null;
+    try { w.el.pause(); } catch (e) {}
+    w.card.classList.remove('is-playing');
+    w.card.setAttribute('aria-pressed', 'false');
+    if (w.img) w.img.hidden = false;
+    if (w.play) w.play.hidden = false;
+    if (w.el) w.el.hidden = true;
+    if (wishResume) { wishResume = false; try { player.playVideo(); } catch (e) {} }
+  }
+
+  function wishCard(w) {
+    var card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'bd-wish';
+    card.setAttribute('aria-pressed', 'false');
+    card.setAttribute('aria-label', 'أمنية من ' + w.name);
+
+    var frame = document.createElement('span');
+    frame.className = 'bd-wish-frame';
+
+    var img = null;
+    if (w.poster) {
+      img = document.createElement('img');
+      img.src = w.poster;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      frame.appendChild(img);
+    }
+
+    var play = document.createElement('span');
+    play.className = 'bd-wish-play';
+    play.innerHTML = '<span><svg width="13" height="13" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.6l7 4.4-7 4.4z"/></svg></span>';
+    frame.appendChild(play);
+
+    var name = document.createElement('span');
+    name.className = 'bd-wish-name';
+    name.textContent = w.name;
+
+    card.appendChild(frame);
+    card.appendChild(name);
+
+    var el = null;
+    card.addEventListener('click', function () {
+      if (wishOpen && wishOpen.card === card) { wishStop(); return; }
+      wishStop();
+      if (!el) {
+        el = document.createElement('video');
+        el.preload = 'none';
+        el.playsInline = true;
+        el.setAttribute('playsinline', '');
+        el.setAttribute('webkit-playsinline', '');
+        el.controls = true;
+        el.src = w.src;
+        if (w.poster) el.poster = w.poster;
+        el.addEventListener('ended', function () { wishStop(); });
+        el.addEventListener('error', function () {
+          name.textContent = w.name;
+          wishStop();
+        });
+        frame.appendChild(el);
+      }
+      wishOpen = { el: el, card: card, img: img, play: play };
+      if (playing) { wishResume = true; try { player.pauseVideo(); } catch (e) {} }
+      card.classList.add('is-playing');
+      card.setAttribute('aria-pressed', 'true');
+      if (img) img.hidden = true;
+      play.hidden = true;
+      el.hidden = false;
+      var pr = el.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    });
+
+    return card;
+  }
+
+  if (wishList) {
+    if (WISHES.length) {
+      wishList.hidden = false;
+      if (wishEmpty) wishEmpty.hidden = true;
+      for (var wi = 0; wi < WISHES.length; wi++) wishList.appendChild(wishCard(WISHES[wi]));
+    } else if (wishEmpty) {
+      wishEmpty.hidden = false;
+    }
+  }
 
   // a slow, continuous petal drift that runs for the whole page
   function petals() {
