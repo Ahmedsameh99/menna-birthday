@@ -591,11 +591,13 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     document.documentElement.classList.remove('js-anim');
   }
 
-  // ---- the song: the iframe is inserted inside her tap so iOS lets it play ----
+  // ---- the song: the iframe is inserted inside her tap, then driven by messages ----
   var YTID = 'wNut8QshEx0';
   var music = document.getElementById('music');
   var tapPlay = document.getElementById('tap-play');
-  var player = null, attached = false, playing = false, apiLoading = false, apiWaiters = [], fallbackTimer = 0;
+  var playing = false, lastState = null, fallbackTimer = 0;
+
+  function frameEl() { return document.querySelector('.bd-yt iframe'); }
 
   function playerSrc() {
     return 'https://www.youtube.com/embed/' + YTID +
@@ -619,21 +621,13 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     return f;
   }
 
-  function loadApi(cb) {
-    if (window.YT && window.YT.Player) { cb(); return; }
-    apiWaiters.push(cb);
-    if (apiLoading) return;
-    apiLoading = true;
-    var s = document.createElement('script');
-    s.src = 'https://www.youtube.com/iframe_api';
-    s.async = true;
-    document.head.appendChild(s);
+  function send(func, args) {
+    var f = frameEl();
+    if (!f || !f.contentWindow) return;
+    try {
+      f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*');
+    } catch (e) {}
   }
-  window.onYouTubeIframeAPIReady = function () {
-    var q = apiWaiters;
-    apiWaiters = [];
-    for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) {} }
-  };
 
   function showMusic(on) {
     if (!music) return;
@@ -647,62 +641,56 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     music.setAttribute('aria-label', playing ? 'وقف الموسيقى' : 'شغّل الموسيقى');
   }
 
-  // wrap the iframe we already put on the page, so we can pause and resume it
-  function attach() {
-    if (attached || !window.YT || !window.YT.Player) return;
-    var f = document.querySelector('.bd-yt iframe');
-    if (!f) return;
-    attached = true;
-    try {
-      player = new window.YT.Player(f, {
-        events: {
-          onReady: function (e) { try { e.target.playVideo(); } catch (err) {} },
-          onStateChange: function (e) {
-            if (e.data === 1) {
-              playing = true;
-              showMusic(true);
-              paintMusic();
-              if (tapPlay) tapPlay.hidden = true;
-            } else if (e.data === 2 || e.data === 0) {
-              playing = false;
-              paintMusic();
-            }
-          },
-          onError: function () { playing = false; showMusic(false); }
-        }
-      });
-      window.__bdPlayer = player;
-    } catch (err) { attached = false; player = null; }
-  }
+  // the embed reports its own state; we never wrap it with the API, so nothing restarts it
+  window.addEventListener('message', function (e) {
+    if (typeof e.data !== 'string') return;
+    if (e.origin.indexOf('youtube.com') === -1) return;
+    var d;
+    try { d = JSON.parse(e.data); } catch (err) { return; }
+    var st = null;
+    if (d.event === 'onStateChange') st = d.info;
+    else if (d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number') st = d.info.playerState;
+    if (st === null || st === undefined) return;
+    lastState = st;
+    window.__bdState = { state: st, playing: playing };
+    if (st === 1) {
+      playing = true;
+      showMusic(true);
+      paintMusic();
+      if (tapPlay) tapPlay.hidden = true;
+    } else if (st === 2 || st === 0) {
+      playing = false;
+      paintMusic();
+    }
+  });
 
   function beginPlayback() {
-    mountIframe();          // synchronous, inside the tap
-    attached = false;
-    player = null;
-    loadApi(attach);
-    attach();
+    mountIframe();
     window.clearTimeout(fallbackTimer);
     fallbackTimer = window.setTimeout(function () {
-      if (!playing && tapPlay) tapPlay.hidden = false;
+      if (!playing) {
+        if (tapPlay) tapPlay.hidden = false;
+        send('playVideo');
+      }
     }, 3000);
   }
 
   if (tapPlay) {
-    tapPlay.addEventListener('click', function () { try { beginPlayback(); } catch (err) {} });
+    tapPlay.addEventListener('click', function () {
+      beginPlayback();
+      send('playVideo');
+    });
   }
 
   if (music) {
     music.addEventListener('click', function () {
-      try {
-        if (playing) { player.pauseVideo(); }
-        else if (player && player.playVideo) { player.playVideo(); }
-        else { beginPlayback(); }
-      } catch (err) {}
+      if (playing) send('pauseVideo');
+      else {
+        send('playVideo');
+        if (!frameEl()) beginPlayback();
+      }
     });
   }
-
-  // warm the API so the wrapper can attach the moment she taps
-  loadApi(function () {});
 
   // a slow, continuous petal drift that runs for the whole page
   function petals() {
