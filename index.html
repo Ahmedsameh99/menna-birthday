@@ -878,14 +878,16 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
   }
 
   // the YouTube route: a real, visible iframe she taps directly
-  function mountYoutube() {
+  // mounted inside the envelope tap, so the frame is born with her gesture and
+  // is allowed to start on its own; the load handler repeats the command as a retry
+  function mountYoutube(autoplay) {
     var box = document.getElementById('yt-audio');
     if (!box || ytFrame) return;
     var f = document.createElement('iframe');
     f.id = 'bd-yt-frame';
     f.name = 'bd-yt-frame';
     f.src = 'https://www.youtube.com/embed/' + YTID +
-      '?autoplay=0&controls=1&playsinline=1&loop=1&playlist=' + YTID +
+      '?autoplay=' + (autoplay ? '1' : '0') + '&controls=1&playsinline=1&loop=1&playlist=' + YTID +
       '&rel=0&modestbranding=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
     f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
     f.setAttribute('allowfullscreen', '');
@@ -893,6 +895,9 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     f.addEventListener('load', function () {
       try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'bd-yt-frame' }), '*'); } catch (e) {}
+      if (autoplay) {
+        try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [], id: 'bd-yt-frame' }), '*'); } catch (e) {}
+      }
     });
     box.appendChild(f);
     box.hidden = false;
@@ -914,7 +919,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     }
   });
 
-  function startSong() { mountYoutube(); }
+  function startSong() { mountYoutube(true); ytCommand('playVideo'); }
 
   function ytCommand(cmd) {
     try {
@@ -927,7 +932,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     tapPlay.addEventListener('click', function () {
       try {
         if (playing) ytCommand('pauseVideo');
-        else { startSong(); window.setTimeout(function () { ytCommand('playVideo'); }, 900); }
+        else { startSong(); }
       } catch (err) {}
     });
   }
@@ -935,7 +940,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
   if (music) {
     music.addEventListener('click', function () {
       try {
-        if (!ytFrame) { mountYoutube(); window.setTimeout(function () { ytCommand('playVideo'); }, 900); return; }
+        if (!ytFrame) { mountYoutube(true); ytCommand('playVideo'); return; }
         ytCommand(playing ? 'pauseVideo' : 'playVideo');
       } catch (err) {}
     });
