@@ -307,6 +307,37 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     .bd-env { min-height: calc(100vh - 120px); min-height: calc(100svh - 120px); }
 }
 
+/* ---------- music control + offscreen player ---------- */
+.bd-yt { position: fixed; left: -10000px; top: 0; width: 320px; height: 180px; opacity: 0; pointer-events: none; }
+.bd-music {
+    position: fixed;
+    bottom: 14px;
+    inset-inline-start: 14px;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--bd-gold) 55%, transparent);
+    background: #fffdf9;
+    color: var(--ds-ink);
+    font-family: var(--ds-font-text);
+    font-size: 12px;
+    line-height: 1;
+    box-shadow: 0 6px 18px rgb(77 53 51 / .16);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 320ms ease, transform 320ms ease;
+    pointer-events: none;
+}
+.bd-music.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.bd-music .bd-ic-play { display: none; }
+.bd-music.is-playing .bd-ic-play { display: block; }
+.bd-music.is-playing .bd-ic-pause { display: none; }
+.bd-music:active { transform: translateY(1px); }
+
 @media (min-width: 768px) {
     .bd-cover, .bd-env { margin: -36px -36px 0; padding: 52px 36px 40px; }
     .bd-names { font-size: 40px; }
@@ -420,6 +451,12 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
       <p class="bd-note">مش هكتب الكلام بدالك. ابعتلي الرسالة وأنا أحطها بالشكل ده.</p>
     </section>
 
+    <button type="button" class="bd-music" id="music" aria-pressed="true" aria-hidden="true" aria-label="وقف الموسيقى">
+      <svg class="bd-ic-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="1"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="1"/></svg>
+      <svg class="bd-ic-play" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.6l7 4.4-7 4.4z"/></svg>
+      <span>الموسيقى</span>
+    </button>
+
     <footer class="bd-foot bd-reveal">
       <div class="bd-orn is-small" aria-hidden="true">
         <svg viewBox="0 0 120 24" width="120" height="24" fill="none" stroke="currentColor" stroke-width="1">
@@ -430,6 +467,7 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
       <p>نسخة درافت — <bdi>٢٨ ديسمبر ٢٠٢٦</bdi>. مفيش حاجة اتبعتت ولا اتنشرت.</p>
     </footer>
   </div>
+  <div class="bd-yt" aria-hidden="true"><div id="yt-audio"></div></div>
 </div>
 <script>
 (function () {
@@ -438,6 +476,7 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
   var page = document.getElementById('page');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   seal.addEventListener('click', function () {
+    startSong();
     if (reduce) {
       env.hidden = true;
       page.hidden = false;
@@ -519,6 +558,82 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
   } catch (e) {
     document.documentElement.classList.remove('js-anim');
   }
+
+  // ---- the song: built on her tap so the browser lets it play ----
+  var music = document.getElementById('music');
+  var player = null, apiLoading = false, apiWaiters = [], playing = false;
+
+  function loadApi(cb) {
+    if (window.YT && window.YT.Player) { cb(); return; }
+    apiWaiters.push(cb);
+    if (apiLoading) return;
+    apiLoading = true;
+    var s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.async = true;
+    document.head.appendChild(s);
+  }
+  window.onYouTubeIframeAPIReady = function () {
+    var q = apiWaiters;
+    apiWaiters = [];
+    for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) {} }
+  };
+
+  function showMusic(on) {
+    if (!music) return;
+    music.classList.toggle('is-on', !!on);
+    music.setAttribute('aria-hidden', on ? 'false' : 'true');
+  }
+  function paintMusic() {
+    if (!music) return;
+    music.classList.toggle('is-playing', playing);
+    music.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    music.setAttribute('aria-label', playing ? 'وقف الموسيقى' : 'شغّل الموسيقى');
+  }
+
+  function startSong() {
+    try {
+      loadApi(function () {
+        try {
+          if (!player) {
+            player = new window.YT.Player('yt-audio', {
+              videoId: 'wNut8QshEx0',
+              playerVars: { autoplay: 1, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+              events: {
+                onReady: function (e) {
+                  try { e.target.playVideo(); } catch (err) {}
+                  var f = document.querySelector('.bd-yt iframe');
+                  if (f) f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+                },
+                onStateChange: function (e) {
+                  if (e.data === 1) { playing = true; showMusic(true); paintMusic(); }
+                  else if (e.data === 2 || e.data === 0) { playing = false; paintMusic(); }
+                },
+                onError: function () { playing = false; showMusic(false); }
+              }
+            });
+            window.__bdPlayer = player;
+          } else {
+            player.playVideo();
+          }
+        } catch (err) {}
+      });
+      // if nothing starts, the control fades away quietly and the page carries on
+      window.setTimeout(function () { if (!playing) showMusic(false); }, 9000);
+    } catch (err) {}
+  }
+
+  if (music) {
+    music.addEventListener('click', function () {
+      try {
+        if (playing) player.pauseVideo();
+        else player.playVideo();
+      } catch (err) {}
+    });
+  }
+
+  // have the player API ready, so her tap can start the song inside the gesture
+  loadApi(function () {});
 
   // a few petals for a couple of seconds when the page opens
   function petals() {
