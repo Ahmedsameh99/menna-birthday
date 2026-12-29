@@ -591,55 +591,27 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     document.documentElement.classList.remove('js-anim');
   }
 
-  // ---- the song: the iframe is inserted inside her tap, then driven by messages ----
+  // ---- the song: player built inside her tap, then left alone ----
   var YTID = 'wNut8QshEx0';
   var music = document.getElementById('music');
   var tapPlay = document.getElementById('tap-play');
-  var playing = false, lastState = null, fallbackTimer = 0;
+  var playing = false, player = null, apiLoading = false, apiWaiters = [], fallbackTimer = 0;
 
-  function frameEl() { return document.querySelector('.bd-yt iframe'); }
-
-  function playerSrc() {
-    return 'https://www.youtube.com/embed/' + YTID +
-      '?autoplay=1&playsinline=1&loop=1&playlist=' + YTID +
-      '&controls=0&modestbranding=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+  function loadApi(cb) {
+    if (window.YT && window.YT.Player) { cb(); return; }
+    apiWaiters.push(cb);
+    if (apiLoading) return;
+    apiLoading = true;
+    var sc = document.createElement('script');
+    sc.src = 'https://www.youtube.com/iframe_api';
+    sc.async = true;
+    document.head.appendChild(sc);
   }
-
-  function mountIframe() {
-    var box = document.getElementById('yt-audio');
-    if (!box) return null;
-    box.innerHTML = '';
-    var f = document.createElement('iframe');
-    f.setAttribute('src', playerSrc());
-    f.setAttribute('width', '320');
-    f.setAttribute('height', '180');
-    f.setAttribute('frameborder', '0');
-    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
-    f.setAttribute('allowfullscreen', '');
-    f.setAttribute('title', 'أغنية عيد الميلاد');
-    f.addEventListener('load', function () { listen(f); });
-    box.appendChild(f);
-    listen(f);
-    window.setTimeout(function () { listen(f); }, 800);
-    window.setTimeout(function () { listen(f); }, 2000);
-    return f;
-  }
-
-  // the embed only reports its state after the page says it is listening
-  function listen(f) {
-    if (!f || !f.contentWindow) return;
-    try {
-      f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
-    } catch (e) {}
-  }
-
-  function send(func, args) {
-    var f = frameEl();
-    if (!f || !f.contentWindow) return;
-    try {
-      f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*');
-    } catch (e) {}
-  }
+  window.onYouTubeIframeAPIReady = function () {
+    var q = apiWaiters;
+    apiWaiters = [];
+    for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) {} }
+  };
 
   function showMusic(on) {
     if (!music) return;
@@ -652,57 +624,66 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     music.setAttribute('aria-pressed', playing ? 'true' : 'false');
     music.setAttribute('aria-label', playing ? 'وقف الموسيقى' : 'شغّل الموسيقى');
   }
-
-  // the embed reports its own state; we never wrap it with the API, so nothing restarts it
-  window.addEventListener('message', function (e) {
-    if (typeof e.data !== 'string') return;
-    if (e.origin.indexOf('youtube.com') === -1) return;
-    var d;
-    try { d = JSON.parse(e.data); } catch (err) { return; }
-    var st = null;
-    if (d.event === 'onStateChange') st = d.info;
-    else if (d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number') st = d.info.playerState;
-    if (st === null || st === undefined) return;
-    lastState = st;
-    window.__bdState = { state: st, playing: playing };
-    if (st === 1) {
-      playing = true;
-      showMusic(true);
-      paintMusic();
-      if (tapPlay) tapPlay.hidden = true;
-    } else if (st === 2 || st === 0) {
-      playing = false;
-      paintMusic();
-    }
-  });
+  function markPlaying() {
+    playing = true;
+    showMusic(true);
+    paintMusic();
+    if (tapPlay) tapPlay.hidden = true;
+  }
 
   function beginPlayback() {
-    mountIframe();
+    loadApi(function () {
+      try {
+        if (player && player.playVideo) { player.playVideo(); return; }
+        var box = document.getElementById('yt-audio');
+        if (!box) return;
+        box.innerHTML = '<div id="yt-host"></div>';
+        player = new window.YT.Player('yt-host', {
+          videoId: YTID,
+          playerVars: {
+            autoplay: 1, controls: 0, disablekb: 1, playsinline: 1,
+            rel: 0, modestbranding: 1, loop: 1, playlist: YTID,
+            origin: location.origin
+          },
+          events: {
+            onReady: function (e) {
+              try { e.target.playVideo(); } catch (err) {}
+              var f = document.querySelector('.bd-yt iframe');
+              if (f) f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+            },
+            onStateChange: function (e) {
+              if (e.data === 1) markPlaying();
+              else if (e.data === 2 || e.data === 0) { playing = false; paintMusic(); }
+            },
+            onError: function () { playing = false; showMusic(false); }
+          }
+        });
+        window.__bdPlayer = player;
+      } catch (err) {}
+    });
     window.clearTimeout(fallbackTimer);
     fallbackTimer = window.setTimeout(function () {
-      if (!playing) {
-        if (tapPlay) tapPlay.hidden = false;
-        send('playVideo');
-      }
+      if (!playing && tapPlay) tapPlay.hidden = false;
     }, 3000);
   }
 
   if (tapPlay) {
     tapPlay.addEventListener('click', function () {
-      beginPlayback();
-      send('playVideo');
+      try { beginPlayback(); } catch (err) {}
     });
   }
 
   if (music) {
     music.addEventListener('click', function () {
-      if (playing) send('pauseVideo');
-      else {
-        send('playVideo');
-        if (!frameEl()) beginPlayback();
-      }
+      try {
+        if (playing) player.pauseVideo();
+        else if (player && player.playVideo) player.playVideo();
+        else beginPlayback();
+      } catch (err) {}
     });
   }
+
+  loadApi(function () {});
 
   // a slow, continuous petal drift that runs for the whole page
   function petals() {
