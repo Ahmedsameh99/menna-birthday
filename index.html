@@ -449,7 +449,19 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
 .bd-lock-note { margin: 18px 0 0; font-size: 11px; line-height: 20px; color: var(--ds-ink-3); }
 
 /* ---------- music control + offscreen player ---------- */
-.bd-yt { position: fixed; left: -10000px; top: 0; width: 320px; height: 180px; opacity: 0; pointer-events: none; }
+.bd-song-slot { position: relative; display: flex; justify-content: center; margin-top: 18px; }
+.bd-yt {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    border-radius: 999px;
+    opacity: 0.001;
+}
+.bd-yt iframe { width: 100%; height: 100%; border: 0; display: block; }
+.bd-tapplay.is-playing .bd-tap-ic-play { display: none; }
+.bd-tapplay .bd-tap-ic-pause { display: none; }
+.bd-tapplay.is-playing .bd-tap-ic-pause { display: block; }
 .bd-music {
     position: fixed;
     bottom: 14px;
@@ -626,10 +638,14 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
       <div class="bd-facts">
         <p><span class="bd-fact-label">التاريخ</span> <span>6 يناير</span></p>
       </div>
-      <button type="button" class="bd-tapplay" id="tap-play" hidden>
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.6l7 4.4-7 4.4z"/></svg>
-        <span>شغّل الأغنية</span>
-      </button>
+      <div class="bd-song-slot">
+        <button type="button" class="bd-tapplay" id="tap-play">
+          <svg class="bd-tap-ic-play" width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.6l7 4.4-7 4.4z"/></svg>
+          <svg class="bd-tap-ic-pause" width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="1"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="1"/></svg>
+          <span id="tap-play-label">شغّل الأغنية</span>
+        </button>
+        <div class="bd-yt" id="yt-audio"></div>
+      </div>
       <div class="bd-orn is-small" aria-hidden="true">
         <svg viewBox="0 0 120 24" width="120" height="24" fill="none" stroke="currentColor" stroke-width="1">
           <path d="M2 12h38M80 12h38"/><path d="M60 3l7 9-7 9-7-9z"/>
@@ -861,7 +877,12 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     playing = true;
     showMusic(true);
     paintMusic();
-    if (tapPlay) tapPlay.hidden = true;
+    if (tapPlay) {
+      tapPlay.hidden = false;
+      tapPlay.classList.add('is-playing');
+      var lbl = document.getElementById('tap-play-label');
+      if (lbl) lbl.textContent = 'وقف الأغنية';
+    }
   }
 
   var bdAudio = document.getElementById('bd-audio');
@@ -898,6 +919,13 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     beginPlayback();
   }
 
+  function unmarkPlaying() {
+    if (!tapPlay) return;
+    tapPlay.classList.remove('is-playing');
+    var lbl = document.getElementById('tap-play-label');
+    if (lbl) lbl.textContent = 'شغّل الأغنية';
+  }
+
   function beginPlayback() {
     loadApi(function () {
       try {
@@ -920,7 +948,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
             },
             onStateChange: function (e) {
               if (e.data === 1) markPlaying();
-              else if (e.data === 2 || e.data === 0) { playing = false; paintMusic(); }
+              else if (e.data === 2 || e.data === 0) { playing = false; paintMusic(); unmarkPlaying(); }
             },
             onError: function () { playing = false; showMusic(false); }
           }
@@ -936,7 +964,14 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
 
   if (tapPlay) {
     tapPlay.addEventListener('click', function () {
-      try { startAudio(); } catch (err) {}
+      try {
+        if (playing) {
+          if (usingLocal && bdAudio) { bdAudio.pause(); playing = false; paintMusic(); unmarkPlaying(); }
+          else { try { player.pauseVideo(); } catch (e) {} }
+          return;
+        }
+        startAudio();
+      } catch (err) {}
     });
   }
 
