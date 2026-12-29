@@ -904,9 +904,14 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     if (!/^https:\/\/(www\.)?youtube(-nocookie)?\.com$/.test(e.origin || '')) return;
     var d = e.data;
     try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
-    if (!d || d.event !== 'onStateChange') return;
-    if (d.info === 1) markPlaying();
-    else if (d.info === 2 || d.info === 0) unmarkPlaying();
+    if (!d) return;
+    if (d.event === 'onStateChange') {
+      if (d.info === 1) markPlaying();
+      else if (d.info === 2 || d.info === 0) unmarkPlaying();
+    } else if (d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number') {
+      if (d.info.playerState === 1) markPlaying();
+      else if (d.info.playerState === 2 || d.info.playerState === 0) unmarkPlaying();
+    }
   });
 
   function startSong() { mountYoutube(); }
@@ -914,7 +919,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
   function ytCommand(cmd) {
     try {
       if (!ytFrame) return;
-      ytFrame.contentWindow.postMessage(JSON.stringify({ event: cmd, id: 'bd-yt-frame' }), '*');
+      ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: cmd, args: [], id: 'bd-yt-frame' }), '*');
     } catch (e) {}
   }
 
