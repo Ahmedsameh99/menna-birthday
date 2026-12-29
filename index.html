@@ -341,6 +341,25 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
 .bd-music.is-playing .bd-ic-play { display: block; }
 .bd-music.is-playing .bd-ic-pause { display: none; }
 .bd-music:active { transform: translateY(1px); }
+.bd-tapplay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 20px auto 0;
+    padding: 12px 20px;
+    min-height: 44px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--bd-gold) 60%, transparent);
+    background: #fffdf9;
+    color: var(--ds-ink);
+    font-family: var(--ds-font-text);
+    font-size: 13px;
+    line-height: 1;
+    box-shadow: 0 6px 16px rgb(77 53 51 / .12);
+    cursor: pointer;
+}
+.bd-tapplay:active { transform: translateY(1px); }
 
 @media (min-width: 768px) {
     .bd-cover, .bd-env { margin: -36px -36px 0; padding: 52px 36px 40px; }
@@ -388,6 +407,10 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
       <div class="bd-facts">
         <p><span class="bd-fact-label">التاريخ</span> <span>٦ يناير</span></p>
       </div>
+      <button type="button" class="bd-tapplay" id="tap-play" hidden>
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.6l7 4.4-7 4.4z"/></svg>
+        <span>شغّل الأغنية</span>
+      </button>
       <div class="bd-orn is-small" aria-hidden="true">
         <svg viewBox="0 0 120 24" width="120" height="24" fill="none" stroke="currentColor" stroke-width="1">
           <path d="M2 12h38M80 12h38"/><path d="M60 3l7 9-7 9-7-9z"/>
@@ -483,7 +506,7 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
   var page = document.getElementById('page');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   seal.addEventListener('click', function () {
-    startSong();
+    beginPlayback();
     if (reduce) {
       env.hidden = true;
       page.hidden = false;
@@ -566,9 +589,33 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     document.documentElement.classList.remove('js-anim');
   }
 
-  // ---- the song: built on her tap so the browser lets it play ----
+  // ---- the song: the iframe is inserted inside her tap so iOS lets it play ----
+  var YTID = 'wNut8QshEx0';
   var music = document.getElementById('music');
-  var player = null, apiLoading = false, apiWaiters = [], playing = false;
+  var tapPlay = document.getElementById('tap-play');
+  var player = null, attached = false, playing = false, apiLoading = false, apiWaiters = [], fallbackTimer = 0;
+
+  function playerSrc() {
+    return 'https://www.youtube.com/embed/' + YTID +
+      '?autoplay=1&playsinline=1&loop=1&playlist=' + YTID +
+      '&controls=0&modestbranding=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+  }
+
+  function mountIframe() {
+    var box = document.getElementById('yt-audio');
+    if (!box) return null;
+    box.innerHTML = '';
+    var f = document.createElement('iframe');
+    f.setAttribute('src', playerSrc());
+    f.setAttribute('width', '320');
+    f.setAttribute('height', '180');
+    f.setAttribute('frameborder', '0');
+    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+    f.setAttribute('allowfullscreen', '');
+    f.setAttribute('title', 'أغنية عيد الميلاد');
+    box.appendChild(f);
+    return f;
+  }
 
   function loadApi(cb) {
     if (window.YT && window.YT.Player) { cb(); return; }
@@ -598,48 +645,61 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     music.setAttribute('aria-label', playing ? 'وقف الموسيقى' : 'شغّل الموسيقى');
   }
 
-  function startSong() {
+  // wrap the iframe we already put on the page, so we can pause and resume it
+  function attach() {
+    if (attached || !window.YT || !window.YT.Player) return;
+    var f = document.querySelector('.bd-yt iframe');
+    if (!f) return;
+    attached = true;
     try {
-      loadApi(function () {
-        try {
-          if (!player) {
-            player = new window.YT.Player('yt-audio', {
-              videoId: 'wNut8QshEx0',
-              playerVars: { autoplay: 1, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1, loop: 1, playlist: 'wNut8QshEx0' },
-              events: {
-                onReady: function (e) {
-                  try { e.target.playVideo(); } catch (err) {}
-                  var f = document.querySelector('.bd-yt iframe');
-                  if (f) f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
-                },
-                onStateChange: function (e) {
-                  if (e.data === 1) { playing = true; showMusic(true); paintMusic(); }
-                  else if (e.data === 2 || e.data === 0) { playing = false; paintMusic(); }
-                },
-                onError: function () { playing = false; showMusic(false); }
-              }
-            });
-            window.__bdPlayer = player;
-          } else {
-            player.playVideo();
-          }
-        } catch (err) {}
+      player = new window.YT.Player(f, {
+        events: {
+          onReady: function (e) { try { e.target.playVideo(); } catch (err) {} },
+          onStateChange: function (e) {
+            if (e.data === 1) {
+              playing = true;
+              showMusic(true);
+              paintMusic();
+              if (tapPlay) tapPlay.hidden = true;
+            } else if (e.data === 2 || e.data === 0) {
+              playing = false;
+              paintMusic();
+            }
+          },
+          onError: function () { playing = false; showMusic(false); }
+        }
       });
-      // if nothing starts, the control fades away quietly and the page carries on
-      window.setTimeout(function () { if (!playing) showMusic(false); }, 9000);
-    } catch (err) {}
+      window.__bdPlayer = player;
+    } catch (err) { attached = false; player = null; }
+  }
+
+  function beginPlayback() {
+    mountIframe();          // synchronous, inside the tap
+    attached = false;
+    player = null;
+    loadApi(attach);
+    attach();
+    window.clearTimeout(fallbackTimer);
+    fallbackTimer = window.setTimeout(function () {
+      if (!playing && tapPlay) tapPlay.hidden = false;
+    }, 3000);
+  }
+
+  if (tapPlay) {
+    tapPlay.addEventListener('click', function () { try { beginPlayback(); } catch (err) {} });
   }
 
   if (music) {
     music.addEventListener('click', function () {
       try {
-        if (playing) player.pauseVideo();
-        else player.playVideo();
+        if (playing) { player.pauseVideo(); }
+        else if (player && player.playVideo) { player.playVideo(); }
+        else { beginPlayback(); }
       } catch (err) {}
     });
   }
 
-  // have the player API ready, so her tap can start the song inside the gesture
+  // warm the API so the wrapper can attach the moment she taps
   loadApi(function () {});
 
   // a slow, continuous petal drift that runs for the whole page
