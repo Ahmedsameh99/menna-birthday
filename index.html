@@ -617,8 +617,20 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
     f.setAttribute('allowfullscreen', '');
     f.setAttribute('title', 'أغنية عيد الميلاد');
+    f.addEventListener('load', function () { listen(f); });
     box.appendChild(f);
+    listen(f);
+    window.setTimeout(function () { listen(f); }, 800);
+    window.setTimeout(function () { listen(f); }, 2000);
     return f;
+  }
+
+  // the embed only reports its state after the page says it is listening
+  function listen(f) {
+    if (!f || !f.contentWindow) return;
+    try {
+      f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
+    } catch (e) {}
   }
 
   function send(func, args) {
