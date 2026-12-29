@@ -550,14 +550,14 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
   <p class="bd-kicker">عيد ميلاد</p>
   <p class="bd-lock-name" dir="ltr">Menna Abo Warda</p>
   <div class="bd-lock-seal" aria-hidden="true"><span>M</span></div>
-  <p class="bd-lock-line">الصفحة دي بتفتح يوم ٦ يناير</p>
+  <p class="bd-lock-line">الصفحة دي بتفتح يوم 6 يناير</p>
   <div class="bd-count bd-lock-count">
     <div class="bd-count-cell"><span class="bd-count-num" id="lc-d">—</span><span class="bd-count-label">يوم</span></div>
     <div class="bd-count-cell"><span class="bd-count-num" id="lc-h">—</span><span class="bd-count-label">ساعة</span></div>
     <div class="bd-count-cell"><span class="bd-count-num" id="lc-m">—</span><span class="bd-count-label">دقيقة</span></div>
     <div class="bd-count-cell"><span class="bd-count-num" id="lc-s">—</span><span class="bd-count-label">ثانية</span></div>
   </div>
-  <p class="bd-lock-note">بتفتح لوحدها الساعة ١٢ بالليل بتوقيت القاهرة.</p>
+  <p class="bd-lock-note">بتفتح لوحدها الساعة 12 بالليل بتوقيت القاهرة.</p>
 </div>
 <script>
 (function () {
@@ -567,7 +567,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
   var UNLOCK = window.__bdUnlock || Date.UTC(2027, 0, 5, 22, 0, 0);
   var dEl = document.getElementById('lc-d'), hEl = document.getElementById('lc-h'),
       mEl = document.getElementById('lc-m'), sEl = document.getElementById('lc-s');
-  function ar(n) { return String(n).replace(/[0-9]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[+x]; }); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (x) { return '0123456789'[+x]; }); }
   function two(n) { return n < 10 ? '0' + n : '' + n; }
   function openIt() {
     try { root.classList.remove('bd-locked'); el.setAttribute('aria-hidden', 'true'); } catch (e) {}
@@ -624,7 +624,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
       <h1 class="bd-names" dir="ltr"><span>Menna Abo Warda</span></h1>
       <p class="bd-line">كل سنة وانتي طيبة</p>
       <div class="bd-facts">
-        <p><span class="bd-fact-label">التاريخ</span> <span>٦ يناير</span></p>
+        <p><span class="bd-fact-label">التاريخ</span> <span>6 يناير</span></p>
       </div>
       <button type="button" class="bd-tapplay" id="tap-play" hidden>
         <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.6l7 4.4-7 4.4z"/></svg>
@@ -704,7 +704,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
       </div>
       <h2 class="bd-h2">كلمة ليكي</h2>
       <div class="bd-letter">
-        <p>سبتمبر ٢٠٢١ اليوم اللي اتقابلنا فيه كنت فاكره يوم عادي، وطلع أول يوم في أحلى حكاية.</p>
+        <p>سبتمبر 2021 اليوم اللي اتقابلنا فيه كنت فاكره يوم عادي، وطلع أول يوم في أحلى حكاية.</p>
         <p>من ساعتها وأنا عارف إن أيامي بقت أحلى: ضحكتك، والمشاوير اللي ملهاش لازمة، والصور اللي بنتصورها في كل حتة.</p>
         <p>وأنا بتعلم منك إني أضحك على أي حاجة، وأخد الدنيا ببساطة، وأحب حد من غير شروط.</p>
         <p>النهارده يومك، وعايز أقولك إنك أهم حد في حياتي، وإن أي حاجة عملتها معاكي كانت أحلى بيكي.</p>
@@ -712,6 +712,8 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
         <p class="bd-sign">أحمد</p>
       </div>
     </section>
+
+    <audio id="bd-audio" src="song.m4a" loop preload="none" playsinline webkit-playsinline></audio>
 
     <button type="button" class="bd-music" id="music" aria-pressed="true" aria-hidden="true" aria-label="وقف الموسيقى">
       <svg class="bd-ic-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="1"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="1"/></svg>
@@ -726,7 +728,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
           <circle cx="46" cy="12" r="2"/><circle cx="74" cy="12" r="2"/>
         </svg>
       </div>
-      <p>نسخة درافت — <bdi>٢٩ ديسمبر ٢٠٢٦</bdi>. مفيش حاجة اتبعتت ولا اتنشرت.</p>
+      <p>نسخة درافت — <bdi>29 ديسمبر 2026</bdi>. مفيش حاجة اتبعتت ولا اتنشرت.</p>
     </footer>
   </div>
   <div class="bd-yt" aria-hidden="true"><div id="yt-audio"></div></div>
@@ -738,7 +740,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
   var page = document.getElementById('page');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   seal.addEventListener('click', function () {
-    beginPlayback();
+    startAudio();
     if (reduce) {
       env.hidden = true;
       page.hidden = false;
@@ -861,6 +863,40 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     if (tapPlay) tapPlay.hidden = true;
   }
 
+  var bdAudio = document.getElementById('bd-audio');
+  var usingLocal = false;
+  if (bdAudio) {
+    bdAudio.addEventListener('error', function () { bdAudio.dataset.failed = '1'; });
+    bdAudio.addEventListener('ended', function () { playing = false; paintMusic(); });
+  }
+  function audioReady() {
+    return bdAudio && !bdAudio.dataset.failed && (bdAudio.getAttribute('src') || '').length > 0;
+  }
+  function armFallback() {
+    window.clearTimeout(fallbackTimer);
+    fallbackTimer = window.setTimeout(function () {
+      if (!playing && tapPlay) tapPlay.hidden = false;
+    }, 3000);
+  }
+  // the song: a plain local file started inside the tap, so iOS allows it
+  function startAudio() {
+    armFallback();
+    if (audioReady()) {
+      try {
+        var pr = bdAudio.play();
+        if (pr && pr.then) {
+          pr.then(function () { usingLocal = true; markPlaying(); })
+            .catch(function () { beginPlayback(); });
+          return;
+        }
+        usingLocal = true;
+        markPlaying();
+        return;
+      } catch (e) {}
+    }
+    beginPlayback();
+  }
+
   function beginPlayback() {
     loadApi(function () {
       try {
@@ -899,16 +935,25 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
 
   if (tapPlay) {
     tapPlay.addEventListener('click', function () {
-      try { beginPlayback(); } catch (err) {}
+      try { startAudio(); } catch (err) {}
     });
   }
 
   if (music) {
     music.addEventListener('click', function () {
       try {
+        if (usingLocal && bdAudio) {
+          if (playing) { bdAudio.pause(); playing = false; paintMusic(); }
+          else {
+            var pr2 = bdAudio.play();
+            if (pr2 && pr2.then) pr2.then(function () { playing = true; paintMusic(); }).catch(function () {});
+            else { playing = true; paintMusic(); }
+          }
+          return;
+        }
         if (playing) player.pauseVideo();
         else if (player && player.playVideo) player.playVideo();
-        else beginPlayback();
+        else startAudio();
       } catch (err) {}
     });
   }
@@ -933,7 +978,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     if (w.img) w.img.hidden = false;
     if (w.play) w.play.hidden = false;
     if (w.el) w.el.hidden = true;
-    if (wishResume) { wishResume = false; try { player.playVideo(); } catch (e) {} }
+    if (wishResume) { wishResume = false; try { if (usingLocal) bdAudio.play(); else player.playVideo(); } catch (e) {} }
   }
 
   function wishCard(w) {
@@ -989,7 +1034,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
         frame.appendChild(el);
       }
       wishOpen = { el: el, card: card, img: img, play: play };
-      if (playing) { wishResume = true; try { player.pauseVideo(); } catch (e) {} }
+      if (playing) { wishResume = true; try { if (usingLocal) bdAudio.pause(); else player.pauseVideo(); } catch (e) {} }
       card.classList.add('is-playing');
       card.setAttribute('aria-pressed', 'true');
       if (img) img.hidden = true;
