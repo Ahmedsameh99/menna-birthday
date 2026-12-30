@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="theme-color" content="#FBF3EF">
+<title>تصاميم الغلاف — موشن</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF3EF;
+    --blush:#F3DCDA;
+    --burgundy:#5E1B2B;
+    --ink:#3A1220;
+    --gold:#C8A24A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Cairo',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    padding:20px 16px 34px;
+    border-bottom:1px solid rgba(94,27,43,.10);
+  }
+  .num{
+    display:inline-grid;
+    place-items:center;
+    width:36px;height:36px;
+    margin:0 0 12px;
+    border-radius:999px;
+    background:var(--burgundy);
+    color:#FFF8F6;
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:0;
+  }
+  .cover{
+    position:relative;
+    width:100%;
+    aspect-ratio:9/13.4;
+    border-radius:20px;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    isolation:isolate;
+  }
+  .in{position:relative;z-index:2;text-align:center;width:100%;padding:0 26px}
+  .k{margin:0 0 12px;font-size:12px;letter-spacing:.14em;font-weight:600}
+  .nm{
+    margin:0;
+    font-weight:700;
+    line-height:1.1;
+    letter-spacing:.10em;
+    text-transform:uppercase;
+  }
+  .dt{margin:14px 0 0;font-size:14px;letter-spacing:.10em;font-weight:600}
+  .sl{
+    display:grid;place-items:center;
+    width:64px;height:64px;margin:26px auto 0;
+    border-radius:999px;
+    font-weight:700;font-size:24px;
+  }
+  .hp{margin:16px 0 0;font-size:11px;letter-spacing:.04em;opacity:.75}
+
+  /* 1 — editorial */
+  .c1{background:#FFFDFC;color:var(--ink);align-items:stretch}
+  .c1 .in{display:flex;flex-direction:column;justify-content:space-between;padding:34px 28px 30px;text-align:right}
+  .c1 .k{color:var(--burgundy);margin:0}
+  .c1 .nm{font-size:clamp(30px,9vw,42px);color:var(--burgundy);letter-spacing:.02em;margin-top:auto}
+  .c1 .dt{color:var(--ink);border-top:1px solid rgba(94,27,43,.22);padding-top:14px;margin:18px 0 0;font-size:15px}
+  .c1 .sl{width:52px;height:52px;margin:18px 0 0;border:1px solid rgba(94,27,43,.45);color:var(--burgundy);font-size:20px}
+  .c1 .hp{text-align:right;margin:14px 0 0;color:var(--ink)}
+
+  /* 2 — midnight luxe */
+  .c2{background:radial-gradient(120% 90% at 50% 0%,#123328 0%,#0A1F19 55%,#06120F 100%);color:#EBD9AE}
+  .c2 .in{border:1px solid rgba(200,162,74,.55);padding:34px 24px}
+  .c2 .k{color:var(--gold);letter-spacing:.30em;font-size:11px}
+  .c2 .nm{font-size:clamp(22px,6.6vw,30px);color:#F3E4C2;letter-spacing:.22em;font-weight:600}
+  .c2 .dt{color:var(--gold);letter-spacing:.26em;font-size:13px}
+  .c2 .sl{width:58px;height:58px;margin-top:24px;border:1px solid var(--gold);color:var(--gold);font-size:21px;background:transparent}
+  .c2 .hp{color:#EBD9AE;opacity:.6}
+
+  /* 3 — terracotta minimal */
+  .c3{background:#C0714F;color:#F8E9DC}
+  .c3 .in{padding:0 30px}
+  .c3 .k{font-size:11px;letter-spacing:.30em;opacity:.85}
+  .c3 .nm{font-size:clamp(20px,6vw,26px);letter-spacing:.16em;font-weight:400;color:#FFF6EC}
+  .c3 .dt{font-size:12px;letter-spacing:.22em;opacity:.9;margin-top:18px}
+  .c3 .sl{width:44px;height:44px;margin-top:34px;border:1px solid rgba(255,246,236,.7);color:#FFF6EC;font-size:17px}
+  .c3 .hp{font-size:10px;letter-spacing:.16em;opacity:.8}
+
+  /* 4 — art deco frame */
+  .c4{background:#F7EFE6;color:var(--burgundy)}
+  .c4 .in{border:1px solid rgba(94,27,43,.55);margin:18px;padding:38px 18px;position:relative}
+  .c4 .in::before,.c4 .in::after{
+    content:"";position:absolute;left:50%;width:64px;height:64px;transform:translateX(-50%);
+    border:1px solid rgba(94,27,43,.45);
+  }
+  .c4 .in::before{top:-1px;border-bottom:0;clip-path:polygon(0 0,100% 0,100% 34%,50% 100%,0 34%)}
+  .c4 .in::after{bottom:-1px;border-top:0;clip-path:polygon(0 66%,50% 0,100% 66%,100% 100%,0 100%)}
+  .c4 .k{font-size:11px;letter-spacing:.34em;color:var(--burgundy);opacity:.9}
+  .c4 .nm{font-size:clamp(19px,5.6vw,24px);letter-spacing:.20em;font-weight:600;color:var(--burgundy)}
+  .c4 .dt{font-size:12px;letter-spacing:.24em;margin-top:16px;border-top:1px solid rgba(94,27,43,.35);border-bottom:1px solid rgba(94,27,43,.35);padding:8px 0;display:inline-block}
+  .c4 .sl{width:54px;height:54px;margin-top:26px;background:var(--burgundy);color:#F7EFE6;font-size:20px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+  .c4 .hp{color:var(--burgundy);opacity:.7}
+
+  /* 5 — botanical */
+  .c5{background:linear-gradient(180deg,#FDF4F1 0%,#F7E4E1 100%);color:var(--burgundy)}
+  .c5 svg.leaf{position:absolute;width:190px;height:190px;opacity:.55;color:#8C3A4C}
+  .c5 svg.leaf.tl{top:-26px;right:-30px;transform:rotate(8deg)}
+  .c5 svg.leaf.br{bottom:-30px;left:-34px;transform:rotate(188deg)}
+  .c5 .k{font-size:11px;letter-spacing:.26em}
+  .c5 .nm{font-size:clamp(20px,5.8vw,25px);letter-spacing:.14em;color:#4E1626}
+  .c5 .dt{font-size:13px;letter-spacing:.18em;color:#8C3A4C}
+  .c5 .sl{width:56px;height:56px;margin-top:28px;background:var(--burgundy);color:#FFF6F2;font-size:20px}
+  .c5 .hp{color:#8C3A4C;opacity:.8}
+
+  /* 6 — monogram */
+  .c6{background:#FAF7F4;color:var(--ink)}
+  .c6 .in{padding:0 24px}
+  .c6 .mono{
+    display:grid;place-items:center;
+    width:132px;height:132px;margin:0 auto 26px;
+    border-radius:999px;border:1px solid rgba(94,27,43,.35);
+    font-family:'Cairo',serif;font-weight:700;font-size:56px;color:var(--burgundy);letter-spacing:0;
+  }
+  .c6 .k{font-size:10px;letter-spacing:.34em;color:var(--ink);opacity:.65;margin-bottom:10px}
+  .c6 .nm{font-size:15px;letter-spacing:.20em;font-weight:600;color:var(--ink)}
+  .c6 .dt{font-size:12px;letter-spacing:.18em;margin-top:12px;color:var(--burgundy)}
+  .c6 .sl{display:none}
+  .c6 .hp{font-size:10px;letter-spacing:.14em;opacity:.55;margin-top:34px}
+
+  /* 7 — photo backed */
+  .c7{background:#3A1220 url('hero.webp') center/cover no-repeat;color:#FFF6F2}
+  .c7::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(58,18,32,.15) 0%,rgba(58,18,32,.55) 55%,rgba(58,18,32,.82) 100%)}
+  .c7 .in{align-self:flex-end;padding:0 26px 34px;text-align:right}
+  .c7 .k{font-size:11px;letter-spacing:.28em;color:#F3DCDA}
+  .c7 .nm{font-size:clamp(24px,7vw,32px);letter-spacing:.06em;color:#FFF6F2}
+  .c7 .dt{font-size:14px;letter-spacing:.16em;color:#F3DCDA}
+  .c7 .sl{width:48px;height:48px;margin:18px 0 0;background:#FFF6F2;color:var(--burgundy);font-size:18px}
+  .c7 .hp{text-align:right;color:#F3DCDA;opacity:.85}
+
+  /* 8 — envelope flap */
+  .c8{background:#F6E7E2;color:var(--burgundy)}
+  .c8 .env{
+    position:absolute;inset:0;
+    background:#FBF3EF;
+    box-shadow:inset 0 0 0 1px rgba(94,27,43,.18);
+  }
+  .c8 .flap{
+    position:absolute;inset:0 0 auto 0;height:46%;
+    background:linear-gradient(180deg,#F7E4E1 0%,#F1D8D4 100%);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    box-shadow:0 1px 0 rgba(94,27,43,.25);
+  }
+  .c8 .in{align-self:flex-end;padding:0 24px 30px}
+  .c8 .k{font-size:11px;letter-spacing:.24em;margin-bottom:10px}
+  .c8 .nm{font-size:clamp(18px,5.4vw,23px);letter-spacing:.12em;color:#4E1626}
+  .c8 .dt{font-size:12px;letter-spacing:.18em;color:#8C3A4C}
+  .c8 .sl{
+    position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);
+    width:74px;height:74px;background:var(--burgundy);color:#FBF3EF;font-size:26px;
+    box-shadow:0 8px 22px rgba(94,27,43,.30);
+  }
+  .c8 .hp{color:#8C3A4C;opacity:.85}
+
+  /* 9 — oversized date */
+  .c9{background:#FFFDFC;color:var(--burgundy)}
+  .c9 .in{padding:0 22px}
+  .c9 .big{display:flex;align-items:baseline;justify-content:center;gap:8px;direction:ltr}
+  .c9 .big b{font-weight:700;font-size:clamp(96px,30vw,132px);line-height:.86;letter-spacing:-.03em;color:var(--burgundy)}
+  .c9 .big i{font-style:normal;font-size:clamp(18px,5.4vw,24px);font-weight:600;letter-spacing:.04em;color:#8C3A4C}
+  .c9 .k{font-size:10px;letter-spacing:.34em;opacity:.7;margin-bottom:26px}
+  .c9 .nm{font-size:13px;letter-spacing:.24em;font-weight:600;margin-top:26px}
+  .c9 .dt{display:none}
+  .c9 .sl{width:44px;height:44px;margin-top:22px;border:1px solid rgba(94,27,43,.45);color:var(--burgundy);font-size:17px}
+  .c9 .hp{font-size:10px;letter-spacing:.14em;opacity:.6}
+
+  /* 10 — calligraphy */
+  .c10{background:radial-gradient(120% 90% at 50% 10%,#5E1B2B 0%,#3A1220 60%,#2A0C17 100%);color:#F6E7DA}
+  .c10 .in{padding:0 26px}
+  .c10 .k{font-size:10px;letter-spacing:.30em;color:#E7C9A6}
+  .c10 .cal{
+    margin:0;font-family:'Amiri',serif;font-weight:700;
+    font-size:clamp(56px,17vw,78px);line-height:1.15;color:#FFF6EC;
+  }
+  .c10 .rule{width:70px;height:1px;background:rgba(231,201,166,.65);margin:18px auto}
+  .c10 .nm{font-size:12px;letter-spacing:.26em;font-weight:600;color:#E7C9A6}
+  .c10 .dt{font-size:12px;letter-spacing:.20em;color:#F6E7DA;opacity:.85;margin-top:12px}
+  .c10 .sl{width:46px;height:46px;margin-top:26px;border:1px solid rgba(231,201,166,.6);color:#E7C9A6;font-size:17px}
+  .c10 .hp{font-size:10px;letter-spacing:.14em;opacity:.6}
+
+  /* ---------- motion stage ---------- */
+  html,body{height:100%}
+  body.motion{
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(120% 90% at 50% 0%,#FDF7F4 0%,#FBF3EF 55%,#F6E9E5 100%);
+    min-height:100%;
+  }
+  .frame{width:390px;position:relative;padding-top:36px}
+  .stage{display:none}
+  .stage.on{display:block}
+  .chip{
+    position:absolute;top:0;right:0;
+    display:inline-grid;place-items:center;width:26px;height:26px;border-radius:999px;
+    background:var(--burgundy);color:#FFF8F6;font-size:12px;font-weight:700;letter-spacing:0;
+  }
+  .stage .cover{border-radius:18px;box-shadow:0 18px 44px rgba(94,27,43,.14)}
+  .stage .cover *{will-change:transform,opacity}
+  .c8{perspective:900px}
+
+  /* ---------- shared keyframes ---------- */
+  @keyframes aFadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes aFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes aMaskUp{
+    from{opacity:.001;clip-path:inset(0 0 104% 0);transform:translateY(8px)}
+    to{opacity:1;clip-path:inset(-12% 0 -12% 0);transform:none}
+  }
+  @keyframes aSeal{
+    0%{opacity:0;transform:scale(.5) rotate(-9deg)}
+    62%{opacity:1;transform:scale(1.07) rotate(1.5deg)}
+    82%{transform:scale(.985) rotate(0)}
+    100%{opacity:1;transform:scale(1) rotate(0)}
+  }
+  @keyframes aStamp{
+    0%{opacity:0;transform:scale(2.15)}
+    55%{opacity:1;transform:scale(.93)}
+    76%{transform:scale(1.04)}
+    100%{opacity:1;transform:scale(1)}
+  }
+  @keyframes aStamp8{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(2.2) rotate(-6deg)}
+    58%{opacity:1;transform:translate(-50%,-50%) scale(.93) rotate(1deg)}
+    78%{transform:translate(-50%,-50%) scale(1.03) rotate(0)}
+    100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+  }
+  @keyframes aRingIn{
+    0%{opacity:0;transform:scale(1.55)}
+    60%{opacity:1;transform:scale(.97)}
+    100%{opacity:1;transform:scale(1)}
+  }
+  @keyframes aDrawBox{
+    from{clip-path:inset(0 100% 100% 0)}
+    46%{clip-path:inset(0 0 100% 0)}
+    92%{clip-path:inset(0 0 0 0)}
+    to{clip-path:inset(0 0 0 0)}
+  }
+  @keyframes aDiamond{
+    0%{opacity:0;transform:rotate(-95deg) scale(.35)}
+    70%{opacity:1;transform:rotate(4deg) scale(1.04)}
+    100%{opacity:1;transform:rotate(0) scale(1)}
+  }
+  @keyframes aMono{
+    0%{opacity:0;transform:scale(1.45);filter:blur(11px)}
+    65%{opacity:1;transform:scale(.99);filter:blur(0)}
+    100%{opacity:1;transform:scale(1);filter:blur(0)}
+  }
+  @keyframes aCal{
+    0%{opacity:0;transform:scale(1.14);filter:blur(14px)}
+    62%{opacity:1;transform:scale(1);filter:blur(1.5px)}
+    100%{opacity:1;transform:scale(1);filter:blur(0)}
+  }
+  @keyframes aRule{from{width:0;opacity:0}to{width:70px;opacity:1}}
+  @keyframes aBigNum{
+    0%{opacity:0;transform:translateY(28px) scale(.8);clip-path:inset(0 0 100% 0)}
+    100%{opacity:1;transform:none;clip-path:inset(-10% 0 -10% 0)}
+  }
+  @keyframes aFlap{
+    from{transform:rotateX(-92deg);opacity:.15}
+    to{transform:rotateX(0);opacity:1}
+  }
+  @keyframes aDrawLeaf{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes aVeil{from{opacity:0}to{opacity:1}}
+  @keyframes aPush{from{transform:scale(1.045)}to{transform:none}}
+  @keyframes aTrack2{from{letter-spacing:.5em;opacity:0}to{letter-spacing:.22em;opacity:1}}
+  @keyframes aTrack4{from{letter-spacing:.44em;opacity:0}to{letter-spacing:.20em;opacity:1}}
+  @keyframes aTrack6{from{letter-spacing:.36em;opacity:0}to{letter-spacing:.20em;opacity:1}}
+  @keyframes aTrack9{from{letter-spacing:.44em;opacity:0}to{letter-spacing:.24em;opacity:1}}
+
+  .cover.play [class]{animation-fill-mode:both;animation-timing-function:cubic-bezier(.22,.8,.2,1)}
+
+  /* 1 editorial */
+  .c1.play .k{animation:aFadeUp 420ms 40ms both}
+  .c1.play .nm{animation:aMaskUp 720ms 110ms both}
+  .c1.play .dt{animation:aFadeUp 380ms 470ms both}
+  .c1.play .sl{animation:aSeal 480ms 600ms both}
+  .c1.play .hp{animation:aFadeUp 300ms 810ms both}
+
+  /* 2 emerald luxe */
+  .c2.play .in{animation:aDrawBox 820ms 0ms linear both}
+  .c2.play .k{animation:aFadeIn 600ms 220ms both}
+  .c2.play .nm{animation:aTrack2 820ms 140ms both}
+  .c2.play .dt{animation:aFadeIn 420ms 620ms both}
+  .c2.play .sl{animation:aRingIn 480ms 700ms both}
+  .c2.play .hp{animation:aFadeIn 300ms 850ms both}
+
+  /* 3 terracotta */
+  .c3.play .k{animation:aFadeUp 480ms 0ms both}
+  .c3.play .nm{animation:aMaskUp 660ms 90ms both}
+  .c3.play .dt{animation:aFadeUp 400ms 430ms both}
+  .c3.play .sl{animation:aStamp 520ms 560ms both}
+  .c3.play .hp{animation:aFadeUp 320ms 780ms both}
+
+  /* 4 art deco */
+  .c4.play .in{animation:aDrawBox 900ms 0ms linear both}
+  .c4.play .k{animation:aFadeIn 460ms 520ms both}
+  .c4.play .nm{animation:aTrack4 600ms 460ms both}
+  .c4.play .dt{animation:aFadeIn 420ms 700ms both}
+  .c4.play .sl{animation:aDiamond 520ms 760ms both}
+  .c4.play .hp{animation:aFadeIn 300ms 900ms both}
+
+  /* 5 botanical */
+  .c5.play svg.leaf{animation:aFadeIn 700ms 0ms both}
+  .c5.play svg.leaf path{animation:aDrawLeaf 900ms 60ms ease-out both}
+  .c5.play .k{animation:aFadeUp 460ms 300ms both}
+  .c5.play .nm{animation:aFadeUp 620ms 380ms both}
+  .c5.play .dt{animation:aFadeUp 400ms 620ms both}
+  .c5.play .sl{animation:aSeal 480ms 700ms both}
+  .c5.play .hp{animation:aFadeUp 300ms 860ms both}
+
+  /* 6 monogram */
+  .c6.play .mono{animation:aMono 720ms 0ms both}
+  .c6.play .k{animation:aFadeIn 420ms 400ms both}
+  .c6.play .nm{animation:aTrack6 620ms 440ms both}
+  .c6.play .dt{animation:aFadeUp 400ms 660ms both}
+  .c6.play .hp{animation:aFadeUp 320ms 800ms both}
+
+  /* 7 photo */
+  .c7.play{animation:aPush 1100ms 0ms linear both}
+  .c7.play::after{animation:aVeil 900ms 0ms both}
+  .c7.play .k{animation:aFadeUp 460ms 220ms both}
+  .c7.play .nm{animation:aMaskUp 700ms 300ms both}
+  .c7.play .dt{animation:aFadeUp 400ms 560ms both}
+  .c7.play .sl{animation:aSeal 480ms 660ms both}
+  .c7.play .hp{animation:aFadeUp 300ms 820ms both}
+
+  /* 8 envelope */
+  .c8.play .flap{animation:aFlap 620ms 0ms cubic-bezier(.34,.05,.2,1) both;transform-origin:top center}
+  .c8.play .sl{animation:aStamp8 540ms 470ms both}
+  .c8.play .k{animation:aFadeUp 420ms 620ms both}
+  .c8.play .nm{animation:aMaskUp 620ms 660ms both}
+  .c8.play .dt{animation:aFadeUp 380ms 820ms both}
+  .c8.play .hp{animation:aFadeUp 300ms 940ms both}
+
+  /* 9 oversized date */
+  .c9.play .k{animation:aFadeUp 420ms 0ms both}
+  .c9.play .big b{animation:aBigNum 820ms 80ms both}
+  .c9.play .big i{animation:aFadeUp 420ms 380ms both}
+  .c9.play .nm{animation:aTrack9 620ms 460ms both}
+  .c9.play .sl{animation:aSeal 480ms 720ms both}
+  .c9.play .hp{animation:aFadeUp 300ms 880ms both}
+
+  /* 10 calligraphy */
+  .c10.play .k{animation:aFadeIn 420ms 0ms both}
+  .c10.play .cal{animation:aCal 820ms 60ms both}
+  .c10.play .rule{animation:aRule 520ms 520ms ease-out both}
+  .c10.play .nm{animation:aFadeUp 460ms 560ms both}
+  .c10.play .dt{animation:aFadeUp 380ms 700ms both}
+  .c10.play .sl{animation:aRingIn 480ms 800ms both}
+  .c10.play .hp{animation:aFadeUp 300ms 930ms both}
+
+  @media (prefers-reduced-motion: reduce){
+    .cover.play *,.cover.play,.c7.play::after{animation:none!important}
+  }
+</style>
+</head>
+<body class="motion">
+<div class="frame">
+<div class="stage" data-n="1"><span class="chip">1</span>
+<div class="cover c1">
+      <div class="in">
+        <p class="k">عيد ميلاد</p>
+        <h2 class="nm" dir="ltr">Menna Abo Warda</h2>
+        <div>
+          <p class="dt">6 يناير</p>
+          <div class="sl">M</div>
+          <p class="hp">دوس على الختم عشان تفتح</p>
+        </div>
+      </div>
+    </div>
+</div>
+<div class="stage" data-n="2"><span class="chip">2</span>
+<div class="cover c2">
+      <div class="in">
+        <p class="k">عيد ميلاد</p>
+        <h2 class="nm" dir="ltr">Menna Abo Warda</h2>
+        <p class="dt">6 يناير</p>
+        <div class="sl">M</div>
+        <p class="hp">دوس على الختم عشان تفتح</p>
+      </div>
+    </div>
+</div>
+<div class="stage" data-n="3"><span class="chip">3</span>
+<div class="cover c3">
+      <div class="in">
+        <p class="k">عيد ميلاد</p>
+        <h2 class="nm" dir="ltr">Menna Abo Warda</h2>
+        <p class="dt">6 يناير</p>
+        <div class="sl">M</div>
+        <p class="hp">دوس على الختم عشان تفتح</p>
+      </div>
+    </div>
+</div>
+<div class="stage" data-n="4"><span class="chip">4</span>
+<div class="cover c4">
+      <div class="in">
+        <p class="k">عيد ميلاد</p>
+        <h2 class="nm" dir="ltr">Menna Abo Warda</h2>
+        <p class="dt">6 يناير</p>
+        <div class="sl">M</div>
+        <p class="hp">دوس على الختم عشان تفتح</p>
+      </div>
+    </div>
+</div>
+<div class="stage" data-n="5"><span class="chip">5</span>
+<div class="cover c5">
+      <svg class="leaf tl" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <path d="M60 116C60 80 44 56 12 40"/><path d="M60 92c-16 0-28-8-34-22 16 0 28 8 34 22z"/>
+        <path d="M60 74c14 0 26-8 30-20-14 0-24 7-30 20z"/><path d="M52 58c-10-4-16-12-18-24 12 2 18 10 18 24z"/>
+      </svg>
+      <svg class="leaf br" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <path d="M60 116C60 80 44 56 12 40"/><path d="M60 92c-16 0-28-8-34-22 16 0 28 8 34 22z"/>
+        <path d="M60 74c14 0 26-8 30-20-14 0-24 7-30 20z"/><path d="M52 58c-10-4-16-12-18-24 12 2 18 10 18 24z"/>
+      </svg>
+      <div class="in">
+        <p class="k">عيد ميلاد</p>
+        <h2 class="nm" dir="ltr">Menna Abo Warda</h2>
+        <p class="dt">6 يناير</p>
+        <div class="sl">M</div>
+        <p class="hp">دوس على الختم عشان تفتح</p>
+      </div>
+    </div>
+</div>
+<div class="stage" data-n="6"><span class="chip">6</span>
+<div class="cover c6">
+      <div class="in">
+        <div class="mono">M</div>
+        <p class="k">عيد ميلاد</p>
+        <h2 class="nm" dir="ltr">Menna Abo Warda</h2>
+        <p class="dt">6 يناير</p>
+        <p class="hp">دوس على الختم عشان تفتح</p>
+      </div>
+    </div>
+</div>
+<div class="stage" data-n="7"><span class="chip">7</span>
+<div class="cover c7">
+      <div class="in">
+        <p class="k">عيد ميلاد</p>
+        <h2 class="nm" dir="ltr">Menna Abo Warda</h2>
+        <p class="dt">6 يناير</p>
+        <div class="sl">M</div>
+        <p class="hp">دوس على الختم عشان تفتح</p>
+      </div>
+    </div>
+</div>
+<div class="stage" data-n="8"><span class="chip">8</span>
+<div class="cover c8">
+      <div class="env"><div class="flap"></div></div>
+      <div class="sl">M</div>
+      <div class="in">
+        <p class="k">عيد ميلاد</p>
+        <h2 class="nm" dir="ltr">Menna Abo Warda</h2>
+        <p class="dt">6 يناير</p>
+        <p class="hp">دوس على الختم عشان تفتح</p>
+      </div>
+    </div>
+</div>
+<div class="stage" data-n="9"><span class="chip">9</span>
+<div class="cover c9">
+      <div class="in">
+        <p class="k">عيد ميلاد</p>
+        <div class="big"><b>6</b><i>يناير</i></div>
+        <h2 class="nm" dir="ltr">Menna Abo Warda</h2>
+        <div class="sl">M</div>
+        <p class="hp">دوس على الختم عشان تفتح</p>
+      </div>
+    </div>
+</div>
+<div class="stage" data-n="10"><span class="chip">10</span>
+<div class="cover c10">
+      <div class="in">
+        <p class="k">عيد ميلاد</p>
+        <p class="cal">منة</p>
+        <div class="rule"></div>
+        <h2 class="nm" dir="ltr">Menna Abo Warda</h2>
+        <p class="dt">6 يناير</p>
+        <div class="sl">M</div>
+        <p class="hp">دوس على الختم عشان تفتح</p>
+      </div>
+    </div>
+</div>
+</div>
+<script>
+(function(){
+  var stages=[].slice.call(document.querySelectorAll('.stage'));
+  // normalise botanical paths so stroke-dashoffset works
+  [].forEach.call(document.querySelectorAll('.c5 svg path'),function(p){p.setAttribute('pathLength','1');});
+  function show(n){
+    stages.forEach(function(s){s.classList.toggle('on', +s.dataset.n===n);});
+    var c=stages[n-1].querySelector('.cover');
+    c.classList.remove('play'); void c.offsetWidth; c.classList.add('play');
+    document.documentElement.dataset.cur=n;
+  }
+  var timer=null;
+  window.__play=function(n){ if(timer){clearInterval(timer);timer=null;} show(n); document.getAnimations().forEach(function(a){a.pause();a.currentTime=0;}); return n; };
+  window.__seek=function(t){ document.getAnimations().forEach(function(a){a.currentTime=t;}); return t; };
+  window.__n=stages.length;
+  var i=1; show(1);
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    timer = setInterval(function(){ i = (i % stages.length) + 1; show(i); }, 2600);
+  }
+})();
+</script>
+</body>
+</html>
