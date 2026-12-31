@@ -613,6 +613,88 @@ body::before {
     background: radial-gradient(120% 80% at 50% 0%, #5E1B2B 0%, #3A1220 55%, #2A0C17 100%);
 }
 .bd-lock-seal { color: #3A1220; box-shadow: 0 6px 18px rgb(0 0 0 / .28); }
+
+/* ---------- gifts: scratch to reveal ---------- */
+.bd-gift {
+    position: relative;
+    margin: 14px 0 4px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgb(243 220 218 / .22);
+    background: linear-gradient(180deg, rgb(243 220 218 / .10) 0%, rgb(243 220 218 / .04) 100%);
+    -webkit-user-select: none;
+    user-select: none;
+}
+.bd-gift-under {
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px 10px 34px;
+}
+.bd-gift-tile {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgb(243 220 218 / .18);
+    background: linear-gradient(180deg, rgb(243 220 218 / .07) 0%, rgb(243 220 218 / .02) 100%);
+}
+.bd-gift-slot {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: rgb(243 220 218 / .45);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+}
+.bd-gift-slot svg { width: 18px; height: 18px; }
+.bd-gift-photo {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    pointer-events: none;
+}
+.bd-gift-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+    transition: opacity 460ms ease, transform 460ms ease;
+}
+.bd-gift-canvas:focus-visible { outline: 2px solid #F0B4C0; outline-offset: -4px; }
+.bd-gift-hint {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: rgb(243 220 218 / .88);
+    pointer-events: none;
+    transition: opacity 240ms ease;
+}
+.bd-gift.is-started .bd-gift-hint { opacity: 0; }
+.bd-gift.is-revealed .bd-gift-canvas { opacity: 0; transform: scale(1.05); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+    .bd-gift-canvas, .bd-gift-hint { transition: none; }
+}
 </style>
 <script>
 (function () {
@@ -815,6 +897,42 @@ body::before {
         </svg>
         <p class="bd-wish-empty-t">أول أمنية لسه في السكة</p>
         <p class="bd-wish-empty-s">هتلاقي هنا كارت لكل واحد، دوس عليه تشوفه بيقولك كل سنة وانتي طيبة.</p>
+      </div>
+    </section>
+
+    <section class="bd-section bd-reveal" id="gifts">
+      <h2 class="bd-h2">الهدية</h2>
+      <p class="bd-sub">حاجة صغيرة مستخبية تحت الطبقة دي.</p>
+      <div class="bd-gift" id="gift">
+        <!-- GIFT PHOTOS (temporary): swap these three files, or change the three src names below. -->
+        <div class="bd-gift-under">
+          <div class="bd-gift-tile">
+            <div class="bd-gift-slot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/>
+              </svg>
+            </div>
+            <img class="bd-gift-photo" src="gift-1.webp" alt="الهدية الأولى" loading="lazy" decoding="async">
+          </div>
+          <div class="bd-gift-tile">
+            <div class="bd-gift-slot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/>
+              </svg>
+            </div>
+            <img class="bd-gift-photo" src="gift-2.webp" alt="الهدية الثانية" loading="lazy" decoding="async">
+          </div>
+          <div class="bd-gift-tile">
+            <div class="bd-gift-slot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/>
+              </svg>
+            </div>
+            <img class="bd-gift-photo" src="gift-3.webp" alt="الهدية الثالثة" loading="lazy" decoding="async">
+          </div>
+        </div>
+        <canvas class="bd-gift-canvas" id="gift-canvas" tabindex="0" role="button" aria-label="اخربش على الطبقة عشان تظهر الهدية"></canvas>
+        <p class="bd-gift-hint" id="gift-hint">اخربش بصوباعك هنا</p>
       </div>
     </section>
 
@@ -1194,6 +1312,135 @@ body::before {
     });
     kick();
   }
+})();
+
+// ---- gifts: scratch the layer to reveal what is under it ----
+(function () {
+  var card = document.getElementById('gift');
+  if (!card) return;
+  var canvas = document.getElementById('gift-canvas');
+  var under = card.querySelector('.bd-gift-under');
+  if (!canvas || !canvas.getContext) { card.classList.add('is-revealed'); return; }
+  var ctx = canvas.getContext('2d', { willReadFrequently: true });
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var revealed = false;
+  var painted = '';
+  var last = null;
+  var checkAt = 0;
+
+  function paint() {
+    var r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var key = Math.round(r.width) + 'x' + Math.round(r.height);
+    if (key === painted) return;
+    painted = key;
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    var g = ctx.createLinearGradient(0, 0, r.width, r.height);
+    g.addColorStop(0, '#5E1B2B');
+    g.addColorStop(1, '#3A1220');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, r.width, r.height);
+    ctx.fillStyle = 'rgba(243,220,218,.10)';
+    for (var y = 9; y < r.height; y += 15) {
+      for (var x = (Math.round(y / 15) % 2 ? 7 : 0); x < r.width; x += 15) {
+        ctx.beginPath();
+        ctx.arc(x, y, 1.05, 0, 6.2832);
+        ctx.fill();
+      }
+    }
+    ctx.strokeStyle = 'rgba(240,180,192,.30)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, r.width - 1, r.height - 1);
+  }
+  function cleared() {
+    if (!canvas.width) return 0;
+    var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    var step = 4 * 24;
+    var clear = 0;
+    var total = 0;
+    for (var i = 3; i < data.length; i += step) {
+      total++;
+      if (data[i] < 40) clear++;
+    }
+    return total ? clear / total : 0;
+  }
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    card.classList.add('is-revealed');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.setAttribute('tabindex', '-1');
+  }
+  function hole(x, y) {
+    var r = 18;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 6.2832);
+    ctx.clip();
+    ctx.clearRect(x - r - 1, y - r - 1, (r + 1) * 2, (r + 1) * 2);
+    ctx.restore();
+  }
+  function scratchAt(x, y) {
+    if (last) {
+      var dx = x - last.x;
+      var dy = y - last.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var steps = Math.max(1, Math.ceil(dist / 7));
+      for (var i = 1; i <= steps; i++) {
+        hole(last.x + (dx * i) / steps, last.y + (dy * i) / steps);
+      }
+    }
+    hole(x, y);
+    last = { x: x, y: y };
+  }
+  function point(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function maybeReveal() {
+    var now = Date.now();
+    if (now - checkAt < 240) return;
+    checkAt = now;
+    if (cleared() > 0.55) reveal();
+  }
+  var down = false;
+  canvas.addEventListener('pointerdown', function (e) {
+    if (revealed) return;
+    down = true;
+    card.classList.add('is-started');
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    last = null;
+    var p = point(e);
+    scratchAt(p.x, p.y);
+    if (e.cancelable) e.preventDefault();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (revealed || !down) return;
+    var p = point(e);
+    scratchAt(p.x, p.y);
+    maybeReveal();
+    if (e.cancelable) e.preventDefault();
+  });
+  function stop() {
+    down = false;
+    last = null;
+    if (!revealed && cleared() > 0.5) reveal();
+  }
+  canvas.addEventListener('pointerup', stop);
+  canvas.addEventListener('pointercancel', stop);
+  canvas.addEventListener('pointerleave', function () { if (!down) return; });
+  window.addEventListener('pointerup', function () { if (down) stop(); });
+  canvas.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reveal(); }
+  });
+  paint();
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { if (!revealed) { paint(); } }).observe(canvas);
+  }
+  window.addEventListener('load', function () { if (!revealed) { paint(); } });
 })();
 </script>
 </body>
