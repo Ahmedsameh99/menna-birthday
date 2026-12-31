@@ -10,7 +10,7 @@
 <title>عيد ميلاد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <script>if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('js-anim');}</script>
 <style>
 :root{
@@ -340,89 +340,109 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     position: relative;
     width: 100%;
     max-width: 360px;
-    padding: 82px 20px 26px;
-    border: 1px solid color-mix(in srgb, var(--bd-gold) 55%, transparent);
-    outline: 1px solid color-mix(in srgb, var(--bd-gold) 22%, transparent);
-    outline-offset: 6px;
-    border-radius: 3px;
+    padding: 46px 24px 34px;
+    border: 0;
+    border-radius: 20px;
     text-align: center;
-    background: linear-gradient(180deg, #FFFDFC 0%, #FFFDFC 72%, #FFF6F4 100%);
-    box-shadow: 0 14px 34px rgb(94 27 43 / 0.09);
+    color: #F6E7DA;
+    background: radial-gradient(120% 90% at 50% 10%, #5E1B2B 0%, #3A1220 60%, #2A0C17 100%);
+    box-shadow: 0 18px 44px rgb(58 18 32 / 0.24);
+    overflow: hidden;
 }
-.bd-flap {
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    width: 100%;
-    height: 78px;
-    color: color-mix(in srgb, var(--bd-gold) 40%, transparent);
-    background: linear-gradient(180deg, #F3DCDA 0%, rgb(243 220 218 / 0) 100%);
-    border-radius: 2px 2px 0 0;
+.bd-env .bd-kicker { color: #E7C9A6; font-size: 11px; letter-spacing: 0.30em; margin: 0 0 6px; }
+.bd-cal {
+    margin: 0;
+    font-family: "Amiri", "Cairo", serif;
+    font-weight: 700;
+    font-size: clamp(56px, 17vw, 78px);
+    line-height: 1.15;
+    color: #FFF6EC;
 }
+.bd-rule { width: 70px; height: 1px; background: rgb(231 201 166 / 0.65); margin: 16px auto 18px; }
 .bd-env-names {
-    margin: 0 0 22px;
+    margin: 0;
     display: flex;
     flex-direction: column;
     gap: 6px;
     font-family: var(--ds-font-display);
-    font-size: clamp(19px, 6vw, 25px);
-    letter-spacing: 0.09em;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.26em;
     text-transform: uppercase;
-    line-height: 1.15;
-    color: var(--ds-ink);
+    line-height: 1.4;
+    color: #E7C9A6;
 }
 .bd-seal {
-    width: 92px;
-    height: 92px;
-    margin: 6px auto 14px;
+    width: 68px;
+    height: 68px;
+    margin: 22px auto 16px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 2px;
-    border: 0;
+    border: 1px solid rgb(231 201 166 / 0.60);
     border-radius: 50%;
     cursor: pointer;
-    color: #FFF8F6;
-    background: radial-gradient(circle at 34% 28%, #7D2A3D 0%, #5E1B2B 58%, #4A1421 100%);
-    box-shadow: inset 0 0 0 4px rgb(255 248 246 / 0.22), 0 6px 16px rgb(94 27 43 / 0.28);
+    color: #E7C9A6;
+    background: transparent;
+    box-shadow: inset 0 0 0 0 rgb(231 201 166 / 0);
     font-family: var(--ds-font-display);
-    font-size: 24px;
+    font-size: 22px;
     letter-spacing: 0.06em;
-    transition: transform 160ms ease, box-shadow 160ms ease;
+    transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
-.bd-seal:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 4px rgb(255 248 246 / 0.3), 0 9px 20px rgb(94 27 43 / 0.32); }
+.bd-seal:hover { transform: translateY(-1px); background: rgb(231 201 166 / 0.08); box-shadow: 0 8px 18px rgb(0 0 0 / 0.22); }
 .bd-seal:active { transform: translateY(1px) scale(0.99); }
-.bd-seal:focus-visible { outline: 2px solid var(--bd-gold); outline-offset: 4px; }
+.bd-seal:focus-visible { outline: 2px solid #E7C9A6; outline-offset: 4px; }
 .bd-env-date {
-    margin: 0 0 22px;
+    margin: 0;
     font-family: var(--ds-font-display);
-    font-weight: 700;
-    font-size: 15px;
-    letter-spacing: 0.06em;
-    color: var(--bd-gold);
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.20em;
+    color: #F6E7DA;
+    opacity: 0.85;
 }
 .bd-env-count {
-    margin: -4px 0 18px;
+    margin: 12px 0 0;
     display: flex;
     align-items: baseline;
     justify-content: center;
     gap: 9px;
     font-family: var(--ds-font-display);
-    color: var(--bd-gold);
+    color: #E7C9A6;
 }
 .bd-env-count[hidden] { display: none; }
 .bd-env-count-cell { display: inline-flex; align-items: baseline; gap: 5px; }
 .bd-env-count-num {
     font-weight: 700;
-    font-size: 19px;
+    font-size: 18px;
     line-height: 1;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
-    color: var(--bd-gold);
+    color: #F6E7DA;
 }
-.bd-env-count-unit { font-size: 11px; letter-spacing: 0.10em; color: var(--ds-ink-3); }
-.bd-env-count-dot { font-size: 11px; color: color-mix(in srgb, var(--bd-gold) 42%, transparent); }
-.bd-env-hint { margin: 0; font-size: 12px; color: var(--ds-ink-3); letter-spacing: 0.02em; }
+.bd-env-count-unit { font-size: 11px; letter-spacing: 0.10em; color: rgb(231 201 166 / 0.75); }
+.bd-env-count-dot { font-size: 11px; color: rgb(231 201 166 / 0.45); }
+.bd-env-hint { margin: 0; font-size: 11px; letter-spacing: 0.06em; color: rgb(246 231 218 / 0.62); }
+
+/* ---------- cover entrance (design 10) ---------- */
+@keyframes bdCalIn { 0% { opacity: 0; transform: scale(1.14); filter: blur(14px); } 62% { opacity: 1; transform: scale(1); filter: blur(1.5px); } 100% { opacity: 1; transform: scale(1); filter: blur(0); } }
+@keyframes bdRuleIn { from { width: 0; opacity: 0; } to { width: 70px; opacity: 1; } }
+@keyframes bdUpIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes bdRingIn { 0% { opacity: 0; transform: scale(1.55); } 60% { opacity: 1; transform: scale(0.97); } 100% { opacity: 1; transform: scale(1); } }
+.bd-env .bd-kicker { animation: bdUpIn 420ms 0ms cubic-bezier(.22,.8,.2,1) backwards; }
+.bd-env .bd-cal { animation: bdCalIn 820ms 60ms cubic-bezier(.22,.8,.2,1) backwards; }
+.bd-env .bd-rule { animation: bdRuleIn 520ms 520ms ease-out backwards; }
+.bd-env .bd-env-names { animation: bdUpIn 460ms 560ms cubic-bezier(.22,.8,.2,1) backwards; }
+.bd-env .bd-env-date { animation: bdUpIn 380ms 700ms cubic-bezier(.22,.8,.2,1) backwards; }
+.bd-env .bd-env-count { animation: bdUpIn 380ms 780ms cubic-bezier(.22,.8,.2,1) backwards; }
+.bd-env .bd-seal { animation: bdRingIn 480ms 840ms cubic-bezier(.22,.8,.2,1) backwards; }
+.bd-env .bd-env-hint { animation: bdUpIn 300ms 960ms cubic-bezier(.22,.8,.2,1) backwards; }
+@media (prefers-reduced-motion: reduce) {
+    .bd-env .bd-kicker, .bd-env .bd-cal, .bd-env .bd-rule, .bd-env .bd-env-names,
+    .bd-env .bd-env-date, .bd-env .bd-env-count, .bd-env .bd-seal, .bd-env .bd-env-hint { animation: none !important; }
+}
 
 /* ---------- motion ---------- */
 .js-anim .bd-reveal { opacity: 0; transform: translateY(16px); }
@@ -654,10 +674,9 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
   <!-- envelope gate -->
   <div class="bd-env" id="env">
     <div class="bd-env-inner">
-      <svg class="bd-flap" viewBox="0 0 300 92" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 1 L150 90 L300 1" fill="none" stroke="currentColor" stroke-width="1"/>
-      </svg>
       <p class="bd-kicker">عيد ميلاد</p>
+      <p class="bd-cal">منة</p>
+      <div class="bd-rule" aria-hidden="true"></div>
       <p class="bd-env-names" dir="ltr">
         <span>Menna Abo Warda</span>
       </p>
