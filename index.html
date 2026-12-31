@@ -401,6 +401,27 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
     letter-spacing: 0.06em;
     color: var(--bd-gold);
 }
+.bd-env-count {
+    margin: -4px 0 18px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 9px;
+    font-family: var(--ds-font-display);
+    color: var(--bd-gold);
+}
+.bd-env-count[hidden] { display: none; }
+.bd-env-count-cell { display: inline-flex; align-items: baseline; gap: 5px; }
+.bd-env-count-num {
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 1;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    color: var(--bd-gold);
+}
+.bd-env-count-unit { font-size: 11px; letter-spacing: 0.10em; color: var(--ds-ink-3); }
+.bd-env-count-dot { font-size: 11px; color: color-mix(in srgb, var(--bd-gold) 42%, transparent); }
 .bd-env-hint { margin: 0; font-size: 12px; color: var(--ds-ink-3); letter-spacing: 0.02em; }
 
 /* ---------- motion ---------- */
@@ -641,6 +662,13 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
         <span>Menna Abo Warda</span>
       </p>
       <p class="bd-env-date">6 يناير</p>
+      <p class="bd-env-count" id="env-count" dir="ltr" hidden>
+        <span class="bd-env-count-cell"><span class="bd-env-count-num" id="ec-n1">—</span><span class="bd-env-count-unit" id="ec-u1">يوم</span></span>
+        <span class="bd-env-count-dot" aria-hidden="true">·</span>
+        <span class="bd-env-count-cell"><span class="bd-env-count-num" id="ec-n2">—</span><span class="bd-env-count-unit" id="ec-u2">ساعة</span></span>
+        <span class="bd-env-count-dot" aria-hidden="true">·</span>
+        <span class="bd-env-count-cell"><span class="bd-env-count-num" id="ec-n3">—</span><span class="bd-env-count-unit" id="ec-u3">دقيقة</span></span>
+      </p>
       <button type="button" class="bd-seal" id="seal" dir="ltr" aria-label="افتح الصفحة">
         <span>M</span>
       </button>
@@ -831,6 +859,33 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     return t;
   }
 
+  var envCount = document.getElementById('env-count');
+  function paintEnvCount(days, hours, mins, secs) {
+    if (!envCount) return;
+    var n1 = document.getElementById('ec-n1');
+    var u1 = document.getElementById('ec-u1');
+    var n2 = document.getElementById('ec-n2');
+    var u2 = document.getElementById('ec-u2');
+    var n3 = document.getElementById('ec-n3');
+    var u3 = document.getElementById('ec-u3');
+    envCount.hidden = false;
+    if (days > 0) {
+      n1.textContent = String(days);
+      u1.textContent = 'يوم';
+      n2.textContent = pad2(hours);
+      u2.textContent = 'ساعة';
+      n3.textContent = pad2(mins);
+      u3.textContent = 'دقيقة';
+    } else {
+      n1.textContent = String(hours);
+      u1.textContent = 'ساعة';
+      n2.textContent = pad2(mins);
+      u2.textContent = 'دقيقة';
+      n3.textContent = pad2(secs);
+      u3.textContent = 'ثانية';
+    }
+  }
+
   function paint() {
     var t = target();
     if (!t) {
@@ -840,6 +895,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
       cells.m.textContent = '—';
       cells.s.textContent = '—';
       note.textContent = 'العداد ده هيشتغل أول ما تبعتلي تاريخ ميلادها.';
+      if (envCount) envCount.hidden = true;
       return;
     }
     wrap.setAttribute('data-state', 'live');
@@ -848,6 +904,7 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     var hours = Math.floor((left % 86400000) / 3600000);
     var mins = Math.floor((left % 3600000) / 60000);
     var secs = Math.floor((left % 60000) / 1000);
+    paintEnvCount(days, hours, mins, secs);
     cells.d.textContent = nf.format(days);
     cells.h.textContent = pad2(hours);
     cells.m.textContent = pad2(mins);
