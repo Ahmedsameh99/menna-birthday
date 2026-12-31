@@ -44,30 +44,6 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
   .bd-shell{padding:36px;margin:28px auto;border-radius:16px;background:var(--ds-background-1);box-shadow:0 2px 5px rgb(94 27 43 / .07),0 12px 26px rgb(94 27 43 / .06);min-height:0;}
 }
 
-/* ---------- draft strip ---------- */
-.bd-draft-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin: 0 0 20px;
-    padding: 10px 12px;
-    border: 1px dashed var(--ds-ochre);
-    border-radius: 10px;
-    color: var(--ds-ink-2);
-    font-size: 12px;
-    line-height: 18px;
-}
-.bd-badge {
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: var(--ds-ochre);
-    color: #FFF8F6;
-    font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.02em;
-}
-
 /* ---------- theme ---------- */
 .bd-body {
     max-width: 560px;
@@ -582,6 +558,61 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
     .bd-names { font-size: 40px; }
     .bd-env { min-height: 620px; }
 }
+
+/* ---------- whole page in the burgundy of the cover ---------- */
+html { background: #2A0C17; }
+body { background: #2A0C17; }
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 0%, #5E1B2B 0%, #3A1220 55%, #2A0C17 100%);
+}
+:root {
+    --ds-page: #2A0C17;
+    --ds-background-1: transparent;
+    --ds-background-2: transparent;
+    --ds-ink: #F6E7DA;
+    --ds-ink-2: rgb(246 231 218 / .78);
+    --ds-ink-3: rgb(246 231 218 / .62);
+    --ds-ink-4: rgb(246 231 218 / .24);
+    --ds-hairline: rgb(231 201 166 / .18);
+    --ds-border: rgb(231 201 166 / .30);
+}
+.bd-shell { background: transparent; box-shadow: none; }
+.bd-body {
+    --bd-gold: #E7C9A6;
+    --bd-gold-soft: #F0D9BC;
+    --bd-paper: rgb(246 231 218 / .07);
+}
+.bd-cover {
+    background: radial-gradient(120% 90% at 50% 0%, rgb(94 27 43 / .55) 0%, rgb(58 18 32 / .10) 62%, transparent 100%);
+    border-bottom-color: rgb(231 201 166 / .18);
+}
+.bd-env { background: transparent; }
+.bd-count-cell { background: rgb(246 231 218 / .07); }
+.bd-fig { background: rgb(246 231 218 / .07); }
+.bd-date { background: linear-gradient(180deg, rgb(255 246 236 / .08) 0%, rgb(255 246 236 / .04) 100%); }
+.bd-letter { background: linear-gradient(180deg, rgb(255 246 236 / .09) 0%, rgb(255 246 236 / .05) 100%); }
+.bd-wish-empty { background: radial-gradient(120% 100% at 50% 0%, rgb(255 246 236 / .10) 0%, rgb(255 246 236 / .04) 100%); }
+.bd-wish-frame { background: linear-gradient(160deg, rgb(231 201 166 / .18) 0%, rgb(231 201 166 / .08) 100%); }
+.bd-wish-play { color: #3A1220; }
+.bd-tapplay { background: var(--bd-gold); color: #3A1220; box-shadow: 0 8px 18px rgb(0 0 0 / .28); }
+.bd-music {
+    background: rgb(42 12 23 / .92);
+    color: var(--bd-gold);
+    border-color: rgb(231 201 166 / .45);
+    box-shadow: 0 6px 18px rgb(0 0 0 / .30);
+}
+.bd-lock {
+    --bd-gold: #E7C9A6;
+    --bd-gold-soft: #F0D9BC;
+    --bd-paper: rgb(246 231 218 / .07);
+    background: radial-gradient(120% 80% at 50% 0%, #5E1B2B 0%, #3A1220 55%, #2A0C17 100%);
+}
+.bd-lock-seal { color: #3A1220; box-shadow: 0 6px 18px rgb(0 0 0 / .28); }
 </style>
 <script>
 (function () {
@@ -666,11 +697,6 @@ html.bd-locked, html.bd-locked body { overflow: hidden; height: 100%; }
 })();
 </script>
 <div class="bd-shell">
-  <div class="bd-draft-strip">
-    <span class="bd-badge">نسخة درافت</span>
-    <span>مفيش بيانات ناقصة. لو عايز أي تغيير قولّي.</span>
-  </div>
-
   <!-- envelope gate -->
   <div class="bd-env" id="env">
     <div class="bd-env-inner">
