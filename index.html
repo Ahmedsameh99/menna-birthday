@@ -382,24 +382,25 @@ html,body{margin:0;padding:0;background:var(--ds-page);}
 .bd-env-count {
     margin: 12px 0 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: center;
-    gap: 9px;
+    gap: 6px 8px;
     font-family: var(--ds-font-display);
     color: #F0B4C0;
 }
 .bd-env-count[hidden] { display: none; }
-.bd-env-count-cell { display: inline-flex; align-items: baseline; gap: 5px; }
+.bd-env-count-cell { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
 .bd-env-count-num {
     font-weight: 700;
-    font-size: 18px;
+    font-size: 16px;
     line-height: 1;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
     color: #FFFFFF;
 }
-.bd-env-count-unit { font-size: 11px; letter-spacing: 0.10em; color: rgb(243 220 218 / 0.80); }
-.bd-env-count-dot { font-size: 11px; color: rgb(240 180 192 / 0.55); }
+.bd-env-count-unit { font-size: 10px; letter-spacing: 0.06em; color: rgb(243 220 218 / 0.80); }
+.bd-env-count-dot { font-size: 10px; color: rgb(240 180 192 / 0.55); }
 .bd-env-hint { margin: 0; font-size: 11px; letter-spacing: 0.06em; color: rgb(243 220 218 / 0.78); }
 
 /* ---------- cover entrance (design 10) ---------- */
@@ -614,11 +615,16 @@ body::before {
 }
 .bd-lock-seal { color: #3A1220; box-shadow: 0 6px 18px rgb(0 0 0 / .28); }
 
-/* ---------- gifts: scratch to reveal ---------- */
+/* ---------- gifts: three cards, each scratches itself ---------- */
+.bd-gifts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 14px 0 4px;
+}
 .bd-gift {
     position: relative;
-    margin: 14px 0 4px;
-    border-radius: 16px;
+    border-radius: 14px;
     overflow: hidden;
     border: 1px solid rgb(243 220 218 / .22);
     background: linear-gradient(180deg, rgb(243 220 218 / .10) 0%, rgb(243 220 218 / .04) 100%);
@@ -628,32 +634,18 @@ body::before {
 .bd-gift-under {
     position: relative;
     box-sizing: border-box;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    padding: 10px 10px 34px;
-}
-.bd-gift-tile {
-    position: relative;
     aspect-ratio: 1 / 1;
-    border-radius: 12px;
     overflow: hidden;
-    border: 1px solid rgb(243 220 218 / .18);
-    background: linear-gradient(180deg, rgb(243 220 218 / .07) 0%, rgb(243 220 218 / .02) 100%);
 }
 .bd-gift-slot {
     position: absolute;
     inset: 0;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
     color: rgb(243 220 218 / .45);
-    font-size: 9px;
-    letter-spacing: 0.1em;
 }
-.bd-gift-slot svg { width: 18px; height: 18px; }
+.bd-gift-slot svg { width: 20px; height: 20px; }
 .bd-gift-photo {
     position: absolute;
     inset: 0;
@@ -681,12 +673,13 @@ body::before {
     z-index: 3;
     left: 0;
     right: 0;
-    bottom: 12px;
+    bottom: 8px;
     margin: 0;
     text-align: center;
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    color: rgb(243 220 218 / .88);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    color: rgb(243 220 218 / .92);
+    text-shadow: 0 1px 4px rgb(42 12 23 / .55);
     pointer-events: none;
     transition: opacity 240ms ease;
 }
@@ -795,6 +788,8 @@ body::before {
         <span class="bd-env-count-cell"><span class="bd-env-count-num" id="ec-n2">—</span><span class="bd-env-count-unit" id="ec-u2">ساعة</span></span>
         <span class="bd-env-count-dot" aria-hidden="true">·</span>
         <span class="bd-env-count-cell"><span class="bd-env-count-num" id="ec-n3">—</span><span class="bd-env-count-unit" id="ec-u3">دقيقة</span></span>
+        <span class="bd-env-count-dot" aria-hidden="true">·</span>
+        <span class="bd-env-count-cell"><span class="bd-env-count-num" id="ec-n4">—</span><span class="bd-env-count-unit" id="ec-u4">ثانية</span></span>
       </p>
       <button type="button" class="bd-seal" id="seal" dir="ltr" aria-label="افتح الصفحة">
         <span>M</span>
@@ -903,10 +898,10 @@ body::before {
     <section class="bd-section bd-reveal" id="gifts">
       <h2 class="bd-h2">الهدية</h2>
       <p class="bd-sub">حاجة صغيرة مستخبية تحت الطبقة دي.</p>
-      <div class="bd-gift" id="gift">
-        <!-- GIFT PHOTOS (temporary): swap these three files, or change the three src names below. -->
-        <div class="bd-gift-under">
-          <div class="bd-gift-tile">
+      <!-- GIFT CARDS (temporary): each card scratches on its own. Swap the files gift-1/2/3.webp, or change the three src names below. -->
+      <div class="bd-gifts">
+        <div class="bd-gift">
+          <div class="bd-gift-under">
             <div class="bd-gift-slot" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/>
@@ -914,25 +909,33 @@ body::before {
             </div>
             <img class="bd-gift-photo" src="gift-1.webp" alt="الهدية الأولى" loading="lazy" decoding="async">
           </div>
-          <div class="bd-gift-tile">
-            <div class="bd-gift-slot" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/>
-              </svg>
-            </div>
-            <img class="bd-gift-photo" src="gift-2.webp" alt="الهدية الثانية" loading="lazy" decoding="async">
-          </div>
-          <div class="bd-gift-tile">
-            <div class="bd-gift-slot" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/>
-              </svg>
-            </div>
-            <img class="bd-gift-photo" src="gift-3.webp" alt="الهدية الثالثة" loading="lazy" decoding="async">
-          </div>
+          <canvas class="bd-gift-canvas" tabindex="0" role="button" aria-label="اخربش على الطبقة عشان تظهر الهدية الأولى"></canvas>
+          <p class="bd-gift-hint">اخربش هنا</p>
         </div>
-        <canvas class="bd-gift-canvas" id="gift-canvas" tabindex="0" role="button" aria-label="اخربش على الطبقة عشان تظهر الهدية"></canvas>
-        <p class="bd-gift-hint" id="gift-hint">اخربش بصوباعك هنا</p>
+        <div class="bd-gift">
+          <div class="bd-gift-under">
+            <div class="bd-gift-slot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/>
+              </svg>
+            </div>
+            <img class="bd-gift-photo" src="gift-2.webp" alt="الهدية التانية" loading="lazy" decoding="async">
+          </div>
+          <canvas class="bd-gift-canvas" tabindex="0" role="button" aria-label="اخربش على الطبقة عشان تظهر الهدية التانية"></canvas>
+          <p class="bd-gift-hint">اخربش هنا</p>
+        </div>
+        <div class="bd-gift">
+          <div class="bd-gift-under">
+            <div class="bd-gift-slot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/>
+              </svg>
+            </div>
+            <img class="bd-gift-photo" src="gift-3.webp" alt="الهدية التالتة" loading="lazy" decoding="async">
+          </div>
+          <canvas class="bd-gift-canvas" tabindex="0" role="button" aria-label="اخربش على الطبقة عشان تظهر الهدية التالتة"></canvas>
+          <p class="bd-gift-hint">اخربش هنا</p>
+        </div>
       </div>
     </section>
 
@@ -1026,27 +1029,14 @@ body::before {
   function paintEnvCount(days, hours, mins, secs) {
     if (!envCount) return;
     var n1 = document.getElementById('ec-n1');
-    var u1 = document.getElementById('ec-u1');
     var n2 = document.getElementById('ec-n2');
-    var u2 = document.getElementById('ec-u2');
     var n3 = document.getElementById('ec-n3');
-    var u3 = document.getElementById('ec-u3');
+    var n4 = document.getElementById('ec-n4');
     envCount.hidden = false;
-    if (days > 0) {
-      n1.textContent = String(days);
-      u1.textContent = 'يوم';
-      n2.textContent = pad2(hours);
-      u2.textContent = 'ساعة';
-      n3.textContent = pad2(mins);
-      u3.textContent = 'دقيقة';
-    } else {
-      n1.textContent = String(hours);
-      u1.textContent = 'ساعة';
-      n2.textContent = pad2(mins);
-      u2.textContent = 'دقيقة';
-      n3.textContent = pad2(secs);
-      u3.textContent = 'ثانية';
-    }
+    n1.textContent = String(days);
+    n2.textContent = pad2(hours);
+    n3.textContent = pad2(mins);
+    n4.textContent = pad2(secs);
   }
 
   function paint() {
@@ -1316,10 +1306,10 @@ body::before {
 
 // ---- gifts: scratch the layer to reveal what is under it ----
 (function () {
-  var card = document.getElementById('gift');
-  if (!card) return;
-  var canvas = document.getElementById('gift-canvas');
-  var under = card.querySelector('.bd-gift-under');
+  var cards = [].slice.call(document.querySelectorAll('.bd-gift'));
+  if (!cards.length) return;
+  cards.forEach(function (card) {
+  var canvas = card.querySelector('.bd-gift-canvas');
   if (!canvas || !canvas.getContext) { card.classList.add('is-revealed'); return; }
   var ctx = canvas.getContext('2d', { willReadFrequently: true });
   var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1441,6 +1431,7 @@ body::before {
     new ResizeObserver(function () { if (!revealed) { paint(); } }).observe(canvas);
   }
   window.addEventListener('load', function () { if (!revealed) { paint(); } });
+  });
 })();
 </script>
 </body>
